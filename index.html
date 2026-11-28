@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Halden Arena · Tickets</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="logo">HALDEN <span>ARENA</span></div>
+    <nav>
+      <a href="#seats">Seats</a>
+      <a href="#">Events</a>
+      <a href="#">Help</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-copy">
+      <p class="eyebrow">RAVENS VS ATLAS · TONIGHT 7:30 PM</p>
+      <h1>PICK YOUR <span>SEAT</span></h1>
+      <a class="cta" href="#seats">Choose seats</a>
+    </div>
+    <p class="scroll">SCROLL TO WALK OUT</p>
+  </section>
+
+  <section id="seats" class="seats">
+    <div class="seats-head">
+      <h2>Lower bowl</h2>
+      <ul class="legend">
+        <li><i class="swatch"></i>Available</li>
+        <li><i class="swatch sel"></i>Selected</li>
+        <li><i class="swatch taken"></i>Taken</li>
+      </ul>
+    </div>
+    <div class="court">COURT</div>
+    <div id="field" class="field" aria-label="Seat map"></div>
+    <div class="summary">
+      <p id="summary">No seats selected. Pick up to 6.</p>
+      <button id="buy" disabled>Continue · $0</button>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
