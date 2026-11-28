@@ -1,48 +1,1098 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Halden Arena · Tickets</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Vantara Arena: Ticketing website concept by Vantara</title>
+<meta name="description" content="Arena ticketing website concept designed and built by Vantara. Fly from the whole stadium into any section, pick a free seat and look around from it before you buy. The arena and teams are fictional.">
+<!-- seo-demo -->
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vantara">
+<meta property="og:title" content="Vantara Arena: Ticketing website concept by Vantara">
+<meta property="og:description" content="Arena ticketing website concept designed and built by Vantara. Fly from the whole stadium into any section, pick a free seat and look around from it before you buy. The arena and teams are fictional.">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /seo-demo -->
+<style>
+@font-face{font-family:Archivo;src:url(fuentes/archivo_400.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:Archivo;src:url(fuentes/archivo_600.ttf);font-weight:600;font-display:swap}
+@font-face{font-family:ArchivoAncha;src:url(fuentes/archivo_900_w112.ttf);font-weight:900;font-display:swap}
+:root{--oro:#e2ba76;--hueso:#f4f0e6;--noche:#070c16;--gris:#93a0b4}
+*{box-sizing:border-box;margin:0}
+html{background:var(--noche);scrollbar-width:none}
+html::-webkit-scrollbar{display:none}
+body{font-family:Archivo,system-ui,sans-serif;color:var(--hueso);height:600vh;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+body.fijo{overflow:hidden}
+#escena{position:fixed;inset:0;height:100dvh;overflow:hidden;background:var(--noche);touch-action:pan-y}
+body.fijo #escena{touch-action:none}
+#escena canvas,#escena img.capa,#escena video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+img.capa{opacity:0;transition:opacity .28s ease-out;pointer-events:none}
+img.capa.ver{opacity:1}
+#base{transition:none}
+.cine,#gl{opacity:0;pointer-events:none}
+.cine.ver{z-index:1}.cine.encima{z-index:2}
+#marco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .22s ease-out}
+#marco.ver{opacity:1}
+.cine.ver,#gl.ver{opacity:1}
+#escena.mano{cursor:pointer}
+#escena.arrastra{cursor:grab}
+#escena.arrastrando{cursor:grabbing}
+
+header{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;
+  padding:max(18px,env(safe-area-inset-top)) clamp(18px,3vw,40px) 18px;pointer-events:none;
+  background:linear-gradient(#070c16b8,#070c1600)}
+.marca{font-family:ArchivoAncha;font-size:15px;letter-spacing:.2em}
+.marca span{color:var(--oro)}
+.partido{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gris);text-align:right}
+.partido b{color:var(--hueso);font-weight:600}
+
+#portada{position:fixed;z-index:4;left:0;right:0;text-align:center;top:50%;transform:translateY(-50%);padding:0 20px;
+  transition:opacity .35s,transform .35s;pointer-events:none}
+#portada.fuera{opacity:0;transform:translateY(calc(-50% - 14px))}
+#portada h1{font-family:ArchivoAncha;font-size:clamp(34px,5vw,76px);line-height:1;letter-spacing:.02em;word-spacing:.14em;text-transform:uppercase;
+  text-shadow:0 4px 30px #000c}
+#portada h1 em{font-style:normal;color:var(--oro)}
+#baja{position:fixed;z-index:4;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);
+  font-size:12px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--hueso);display:flex;flex-direction:column;align-items:center;gap:10px;
+  transition:opacity .3s;pointer-events:none}
+#baja.fuera{opacity:0}
+#baja i{width:1px;height:34px;background:linear-gradient(var(--oro),#e2ba7600);animation:cae 1.6s cubic-bezier(.6,0,.3,1) infinite;transform-origin:top}
+@keyframes cae{0%{transform:scaleY(0)}55%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+
+/* etiqueta de la butaca bajo el cursor */
+#etiqueta{position:fixed;z-index:6;left:0;top:0;pointer-events:none;opacity:0;transform:translate(-50%,calc(-100% - 18px));
+  padding:9px 14px 10px;border-radius:12px;white-space:nowrap;background:#0a1220e0;border:1px solid #ffffff22;box-shadow:0 10px 30px #0008;
+  transition:opacity .15s}
+#etiqueta.ver{opacity:1}
+#etiqueta .a{font-size:13px;font-weight:600;letter-spacing:.06em}
+#etiqueta .b{font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--oro);margin-top:3px;text-transform:uppercase}
+#etiqueta.vendida .b{color:var(--gris)}
+#etiqueta.sec{transform:translate(-50%,calc(-100% - 10px))}
+#etiqueta::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;transform:translateX(-50%) rotate(45deg);
+  background:#0a1220e0;border-right:1px solid #ffffff22;border-bottom:1px solid #ffffff22}
+
+/* cápsula inferior */
+#capsula{position:fixed;z-index:7;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;
+  display:flex;align-items:center;gap:18px;padding:12px 12px 12px 24px;border-radius:999px;white-space:nowrap;
+  background:#0a1220d9;border:1px solid #ffffff1f;box-shadow:0 18px 50px #000a;transition:opacity .3s,transform .4s cubic-bezier(.2,.9,.25,1);pointer-events:none}
+#capsula.ver{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#capsula.solo{padding:12px 26px;text-align:center}
+#capsula .txt{display:flex;flex-direction:column;gap:3px}
+#capsula .a{font-family:ArchivoAncha;font-size:14px;letter-spacing:.12em;text-transform:uppercase}
+#capsula .b{font-size:13px;color:var(--gris);font-weight:600;letter-spacing:.04em}
+#capsula .b b{color:var(--oro);font-weight:600}
+#capsula .pista{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--gris);padding-right:14px}
+button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
+.boton{position:relative;overflow:hidden;height:46px;padding:0 22px;border-radius:999px;font-weight:600;font-size:14px;letter-spacing:.06em;
+  display:inline-flex;align-items:center;gap:10px;transition:transform .18s cubic-bezier(.2,.9,.25,1),background .2s,color .2s,box-shadow .2s}
+.boton:active{transform:scale(.96)}
+.boton.oro{background:var(--oro);color:#141005;box-shadow:0 6px 22px #e2ba7640}
+.boton.oro:hover{background:#efcb8c;box-shadow:0 8px 28px #e2ba7666}
+.boton.oro svg{transition:transform .25s cubic-bezier(.2,.9,.25,1)}
+.boton.oro:hover svg{transform:translateX(4px)}
+.boton.oro.hecho{background:#1d2a3f;color:var(--oro);box-shadow:none;cursor:default}
+.boton.linea{border:1px solid #ffffff33}
+.boton.linea:hover{background:#ffffff14;border-color:#ffffff66}
+.boton.linea svg{transition:transform .25s cubic-bezier(.2,.9,.25,1)}
+.boton.linea:hover svg{transform:translateX(-4px)}
+#capsula [data-en]{display:none}
+#capsula.pista-z [data-en~="pista"],#capsula.seccion [data-en~="seccion"],#capsula.asiento [data-en~="asiento"]{display:inline-flex}
+#capsula.pista-z .pista[data-en~="pista"],#capsula.seccion .pista[data-en~="seccion"]{display:inline}
+@media (max-width:720px){
+  #portada h1{font-size:min(52px,7.4vw);white-space:nowrap}
+  .partido{display:none}
+  #capsula{left:12px;right:12px;transform:translate(0,16px);border-radius:26px;padding:14px;flex-wrap:wrap;gap:12px;white-space:normal}
+  #capsula.ver{transform:none}
+  #capsula .txt{flex:1 1 100%;padding-left:8px}
+  #capsula .pista{display:none!important}
+  #capsula .boton{flex:1;justify-content:center;padding:0 12px}
+}
+</style>
+<script>
+// 19-nov, "carga instantánea": todo lo que hace falta para empezar se pide YA y a la vez (antes iba en fila: info, luego
+// geo, luego el vídeo de la entrada), y solo de la copia que toca (el móvil pedía también la del ordenador).
+(function(){var P=innerWidth/innerHeight<0.8?"mov":"esc",V={esc:"fe86181edb",mov:"1e23ae76ab"};
+  var w=window.__pre={P:P,V:V,info:fetch(P+"/info.json?v="+(P==="mov"?7:5)),geo:fetch(P+"/geo.json?v=5")};
+  if(typeof VideoDecoder==="function"&&!/[?&]novid=1/.test(location.search)){
+    w.ix=fetch(P+"/vid/intro.json?v="+V[P],{priority:"high"});w.bin0=fetch(P+"/vid/intro_0.bin?v="+V[P],{priority:"high"});}
+  for(var f of["archivo_400","archivo_600","archivo_900_w112"]){var l=document.createElement("link");l.rel="preload";l.as="font";l.type="font/ttf";l.crossOrigin="";l.href="fuentes/"+f+".ttf";document.head.appendChild(l);}
+})();
+</script>
 </head>
 <body>
-  <header class="nav">
-    <div class="logo">HALDEN <span>ARENA</span></div>
-    <nav>
-      <a href="#seats">Seats</a>
-      <a href="#">Events</a>
-      <a href="#">Help</a>
-    </nav>
-  </header>
+<div id="escena">
+  <canvas id="lienzo"></canvas>
+  <img class="capa ver" id="poster" alt="" fetchpriority="high">
+  <script>(function(){var i=document.getElementById("poster"),m=innerWidth/innerHeight<0.8;
+    i.onerror=function(){if(m){m=false;i.src="esc/intro/f0001.webp?v=5";}};
+    i.src=(m?"mov":"esc")+"/intro/f0001.webp?v=5";})();</script>
+  <img class="capa" id="base" alt="">
+  <canvas id="marco"></canvas>
+  <canvas id="gl"></canvas>
+  <video class="cine" muted playsinline preload="auto"></video>
+  <video class="cine" muted playsinline preload="auto"></video>
+</div>
 
-  <section class="hero">
-    <div class="hero-bg"></div>
-    <div class="hero-copy">
-      <p class="eyebrow">RAVENS VS ATLAS · TONIGHT 7:30 PM</p>
-      <h1>PICK YOUR <span>SEAT</span></h1>
-      <a class="cta" href="#seats">Choose seats</a>
-    </div>
-    <p class="scroll">SCROLL TO WALK OUT</p>
-  </section>
+<header>
+  <div class="marca">VANTARA <span>ARENA</span></div>
+  <div class="partido"><b>Ravens vs Atlas</b> · Tonight 7:30 PM</div>
+</header>
 
-  <section id="seats" class="seats">
-    <div class="seats-head">
-      <h2>Lower bowl</h2>
-      <ul class="legend">
-        <li><i class="swatch"></i>Available</li>
-        <li><i class="swatch sel"></i>Selected</li>
-        <li><i class="swatch taken"></i>Taken</li>
-      </ul>
-    </div>
-    <div class="court">COURT</div>
-    <div id="field" class="field" aria-label="Seat map"></div>
-    <div class="summary">
-      <p id="summary">No seats selected. Pick up to 6.</p>
-      <button id="buy" disabled>Continue · $0</button>
-    </div>
-  </section>
+<div id="portada">
+  <h1>Pick your <em>seat</em></h1>
+</div>
+<div id="baja"><span>Scroll to walk out</span><i></i></div>
 
-  <script src="app.js"></script>
+<div id="etiqueta"><div class="a" id="e-a"></div><div class="b" id="e-b"></div></div>
+
+<div id="capsula" role="status">
+  <div class="txt"><div class="a" id="c-a"></div><div class="b" id="c-b"></div></div>
+  <span class="pista" data-en="pista" id="p-pista">Click to see the seats</span>
+  <span class="pista" data-en="seccion" id="p-sec">Gold seats are available</span>
+  <button class="boton linea" data-en="seccion" id="a-pista">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3M7 4 3 8l4 4"/></svg>All sections</button>
+  <button class="boton linea" data-en="asiento" id="a-sec">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3M7 4 3 8l4 4"/></svg>Other seats</button>
+  <button class="boton oro" data-en="asiento" id="comprar"><span>Get this seat</span>
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+</div>
+
+<script>
+(async () => {
+const $ = s => document.querySelector(s);
+const ZONAS_V2 = {
+  courtside: {nombre: "Courtside", desde: "₹1,450"},
+  lower:     {nombre: "Lower Bowl", desde: "₹240"},
+  suites:    {nombre: "Premier Suites", desde: "₹480"},
+  upper:     {nombre: "Upper Level", desde: "₹85"},
+};
+const tactil = matchMedia("(hover: none)").matches;
+if (tactil) $("#p-pista").textContent = "Tap again to see the seats";
+const escena = $("#escena"), capsula = $("#capsula"), etiqueta = $("#etiqueta");
+
+// ---- qué copia servir: apaisada o vertical (si existe). Lo pidió ya la cabecera (window.__pre), en paralelo.
+const PRE = window.__pre || {};
+const pre = (k, P_, url) => (PRE.P === P_ && PRE[k]) ? PRE[k] : fetch(url);
+let P = "esc", info;
+if (innerWidth / innerHeight < 0.8) {
+  try { const r = await pre("info", "mov", "mov/info.json?v=7"); if (r.ok) { info = await r.json(); if (info.ancho) P = "mov"; else info = null; } } catch (e) {}
+}
+if (!info) info = await (await pre("info", "esc", "esc/info.json?v=5")).json();
+const geo = await (await pre("geo", P, P + "/geo.json?v=5")).json();
+let BUT = null;                                     // butacas de cada vista de sección
+const pedirButacas = () => BUT || (BUT = fetch("butacas.json?v=5").then(r => r.json()));
+const AR = info.ancho / info.alto;
+
+function encaje() {           // la imagen cubre la pantalla: escala y desplazamiento en píxeles CSS
+  const w = innerWidth, h = escena.clientHeight, s = Math.max(w / info.ancho, h / info.alto);
+  return {s, x: (w - info.ancho * s) / 2, y: (h - info.alto * s) / 2, w, h};
+}
+function aUV(cx, cy) { const e = encaje(); return [(cx - e.x) / (info.ancho * e.s), (cy - e.y) / (info.alto * e.s)]; }
+
+// ======================================================================== entrada: película por scroll
+// bytes comprimidos en memoria (de grueso a fino) + ventana de fotogramas decodificados en un worker (ImageBitmap),
+// pedida por delante del cursor; el cursor sigue al scroll con suavizado. Nada se decodifica en el hilo principal.
+let poster = $("#poster");      // el primer fotograma mientras llega el vídeo: nunca una pantalla negra al abrir
+const N = info.intro, lienzo = $("#lienzo"), ctx = lienzo.getContext("2d", {alpha: false});
+const blobs = new Array(N), bmps = new Map(), pedidos = new Set();
+// 18-nov, Alex: en el móvil "se laguea muchisimo". Cada fotograma decodificado ocupa ancho x alto x 4 bytes; en el iPhone
+// 28 fotogramas de 2560 eran ~400 MB y Safari se ahoga (o cierra la página). Tope de memoria según el aparato.
+const MB_FOT = info.ancho * info.alto * 4 / 1e6 || 15;
+const VENTANA = Math.max(8, Math.min(28, Math.floor((tactil || (navigator.deviceMemory || 8) <= 4 ? 120 : 420) / MB_FOT)));
+let cur = 0, objetivo = 0, pintado = -1, dir = 1;
+// ---- 19-nov, Alex (móvil): "la parte de la entrada al estadio es un poco lento y la parte que sube hasta arriba del todo
+//      cuando llega al medio es muy rapido". (20-nov: la grúa lleva 148 fotogramas intermedios exactos más, de Blender; 484 en total. 20-nov tarde: 187 más, cada paso por debajo del 1 % de pantalla; 671 en total.) El scroll movía la película a fotogramas por igual, y la cámara no va igual
+//      en todos: andando por el túnel apenas se mueve y en la grúa salta hasta un 4,8 % de la pantalla por fotograma.
+//      RITMO es, para cada fotograma, qué parte del scroll le toca, medida con flujo óptico sobre la propia película
+//      (_ritmo/medir.py): el mismo gesto mueve la imagen lo mismo en todo el recorrido (ahora entre 200 y 400, antes 69-871).
+const RITMOS = {"mov|hdm5h|671":[0.0,0.00056,0.00112,0.0017,0.00232,0.00305,0.00406,0.00549,0.00741,0.00976,0.01227,0.01457,0.01642,0.01782,0.01886,0.0197,0.02047,0.0212,0.0219,0.02256,0.02321,0.02386,0.02452,0.02516,0.0258,0.0264,0.02702,0.02768,0.02844,0.02934,0.0304,0.03156,0.03277,0.03391,0.03493,0.03579,0.03654,0.03722,0.03788,0.03855,0.03922,0.03991,0.04062,0.04138,0.04218,0.04301,0.04383,0.04463,0.04541,0.04625,0.04721,0.04835,0.04966,0.05109,0.05255,0.05398,0.05542,0.05696,0.05866,0.0605,0.06243,0.0645,0.06675,0.06929,0.07216,0.07522,0.07819,0.08075,0.08279,0.08436,0.08559,0.08668,0.08774,0.08883,0.08996,0.09115,0.09245,0.09389,0.09553,0.09737,0.09944,0.10163,0.10397,0.10651,0.10929,0.11226,0.11545,0.11886,0.12243,0.12607,0.12973,0.1333,0.13668,0.13979,0.14262,0.14514,0.14732,0.14916,0.15062,0.15174,0.15265,0.15346,0.15427,0.15518,0.15621,0.15737,0.15866,0.16006,0.16156,0.16313,0.16472,0.16632,0.16802,0.16994,0.17215,0.1747,0.17762,0.18084,0.18418,0.18757,0.19076,0.19352,0.1957,0.19732,0.19853,0.19946,0.20035,0.20134,0.20248,0.20378,0.20522,0.20679,0.20856,0.2106,0.21293,0.21542,0.21779,0.21974,0.22116,0.22214,0.22283,0.22339,0.22394,0.22449,0.22505,0.22562,0.22619,0.22677,0.22735,0.22792,0.22848,0.22903,0.22958,0.23013,0.23068,0.23123,0.23178,0.23233,0.23288,0.23343,0.23398,0.23453,0.23508,0.23563,0.23618,0.23673,0.23728,0.23783,0.23838,0.23893,0.23948,0.24003,0.24058,0.24113,0.24168,0.24222,0.24277,0.24332,0.24387,0.24443,0.24499,0.24556,0.24617,0.24681,0.24751,0.24826,0.24907,0.24995,0.2509,0.25192,0.25302,0.25422,0.2555,0.25687,0.25833,0.25987,0.2615,0.2632,0.26499,0.26682,0.26866,0.27043,0.27208,0.27355,0.27487,0.27609,0.27727,0.27844,0.27963,0.28085,0.28208,0.28334,0.28462,0.28593,0.28725,0.28859,0.28995,0.29134,0.29274,0.29416,0.2956,0.29706,0.29853,0.30002,0.30152,0.30303,0.30457,0.30611,0.30767,0.30924,0.31083,0.31242,0.31403,0.31565,0.31728,0.31892,0.32057,0.32223,0.3239,0.32558,0.32727,0.32898,0.33069,0.33241,0.33414,0.33587,0.33762,0.33937,0.34112,0.34289,0.34465,0.34643,0.34821,0.34999,0.35177,0.35357,0.35536,0.35716,0.35897,0.36078,0.36259,0.3644,0.36621,0.36802,0.36983,0.37163,0.37343,0.37523,0.37702,0.37881,0.3806,0.38239,0.38417,0.38594,0.38771,0.38947,0.39122,0.39296,0.39469,0.39641,0.39813,0.39982,0.40151,0.40319,0.40485,0.4065,0.40815,0.40978,0.4114,0.41301,0.41462,0.41621,0.41778,0.41935,0.4209,0.42243,0.42395,0.42545,0.42693,0.4284,0.42984,0.43127,0.43268,0.43407,0.43544,0.43679,0.43813,0.43944,0.44074,0.44202,0.44328,0.44452,0.44575,0.44695,0.44813,0.4493,0.45044,0.45156,0.45266,0.45376,0.4549,0.45613,0.4575,0.45902,0.46065,0.46234,0.464,0.46562,0.46715,0.46859,0.46996,0.47124,0.47245,0.47357,0.47462,0.47559,0.47647,0.47727,0.478,0.47866,0.47927,0.47985,0.48041,0.48096,0.48151,0.48206,0.48261,0.48316,0.48371,0.48426,0.48481,0.48536,0.48592,0.48648,0.48707,0.48768,0.48832,0.489,0.48974,0.49058,0.49158,0.49281,0.49429,0.49597,0.49774,0.49951,0.50118,0.5027,0.50409,0.50539,0.50664,0.50789,0.5092,0.5106,0.51213,0.51382,0.51564,0.51756,0.51953,0.5215,0.52342,0.52522,0.52685,0.5283,0.52962,0.5309,0.53226,0.53374,0.53537,0.53708,0.53884,0.54057,0.54224,0.54383,0.54535,0.54683,0.54829,0.54977,0.55129,0.55288,0.55458,0.55638,0.55823,0.56009,0.56187,0.56354,0.56511,0.56661,0.56807,0.56954,0.57101,0.5725,0.574,0.57552,0.57706,0.57863,0.58025,0.58196,0.58383,0.58591,0.58824,0.59079,0.59345,0.5961,0.59865,0.60115,0.60365,0.60623,0.60893,0.61172,0.6145,0.61717,0.6197,0.6221,0.62441,0.62667,0.62891,0.63114,0.63336,0.63557,0.63777,0.63996,0.64215,0.64434,0.64652,0.64869,0.65085,0.653,0.65514,0.65726,0.65937,0.66145,0.6635,0.66553,0.66752,0.66949,0.67143,0.67333,0.67521,0.67705,0.67885,0.68062,0.68235,0.68405,0.6857,0.68732,0.6889,0.69046,0.69199,0.6935,0.69498,0.69643,0.69784,0.69926,0.70072,0.70229,0.70399,0.70576,0.70759,0.70941,0.7112,0.71297,0.71471,0.71644,0.71815,0.71986,0.72156,0.72326,0.72497,0.72667,0.72838,0.7301,0.73182,0.73356,0.7353,0.73705,0.73881,0.74058,0.74235,0.74412,0.74589,0.74767,0.74944,0.75122,0.75301,0.75479,0.75658,0.75837,0.76016,0.76195,0.76374,0.76553,0.76732,0.76913,0.77097,0.77282,0.77471,0.77664,0.77859,0.78058,0.78256,0.7845,0.78634,0.788,0.78947,0.79077,0.79195,0.79307,0.79417,0.79528,0.7964,0.79752,0.79864,0.79978,0.80092,0.80206,0.80323,0.80443,0.80569,0.80705,0.80852,0.81007,0.81166,0.81324,0.81477,0.81626,0.81771,0.81916,0.82064,0.82215,0.82369,0.82527,0.82687,0.82849,0.83014,0.83181,0.83349,0.83518,0.83689,0.83861,0.84034,0.84208,0.84382,0.84557,0.84732,0.84907,0.85083,0.85258,0.85433,0.85608,0.85783,0.85956,0.86129,0.86301,0.86471,0.86641,0.8681,0.86978,0.87146,0.87313,0.87479,0.87645,0.87811,0.87976,0.8814,0.88304,0.88467,0.88631,0.88795,0.88959,0.89125,0.89291,0.89458,0.89626,0.89796,0.89968,0.90141,0.90316,0.90492,0.90669,0.90847,0.91025,0.91205,0.91385,0.91567,0.91749,0.91932,0.92116,0.92301,0.92485,0.9267,0.92853,0.93034,0.93211,0.93385,0.93554,0.93719,0.93879,0.94035,0.94185,0.94332,0.94475,0.94619,0.94767,0.94923,0.95088,0.9526,0.95434,0.95607,0.95777,0.95941,0.96102,0.9626,0.96415,0.96568,0.96717,0.96864,0.97008,0.97149,0.97287,0.9742,0.9755,0.97675,0.97797,0.9792,0.98047,0.98182,0.98326,0.98474,0.98615,0.98745,0.98859,0.98955,0.99037,0.99108,0.99171,0.99229,0.99285,0.9934,0.99395,0.9945,0.99505,0.9956,0.99615,0.9967,0.99725,0.9978,0.99835,0.9989,0.99945,1.0]};
+const RITMO = RITMOS[[P, info.pasada, N].join("|")] || null;
+function fotogramaDe(p) {          // de la posición del scroll al fotograma (con decimales), según el ritmo medido
+  if (!RITMO) return p * (N - 1);
+  let a = 0, b = N - 1;
+  while (b - a > 1) { const m = (a + b) >> 1; if (RITMO[m] <= p) a = m; else b = m; }
+  return a + Math.min(1, Math.max(0, (p - RITMO[a]) / ((RITMO[b] - RITMO[a]) || 1)));
+}
+const worker = new Worker(URL.createObjectURL(new Blob([
+  "onmessage=async e=>{const{i,b}=e.data;try{const m=await createImageBitmap(b);postMessage({i,m},[m]);}catch(_){postMessage({i,m:null});}}"
+], {type: "text/javascript"})));
+worker.onmessage = e => {
+  const {i, m} = e.data; pedidos.delete(i);
+  if (m) { bmps.set(i, m); podar(); if (Math.abs(i - Math.round(cur)) < 3) pintado = -2; }
+};
+function podar() {
+  if (bmps.size <= VENTANA) return;
+  const c = Math.round(cur), l = [...bmps.keys()].sort((a, b) => Math.abs(b - c) - Math.abs(a - c));
+  while (bmps.size > VENTANA) { const k = l.shift(); if (Math.abs(k - c) < 4) break; bmps.get(k).close(); bmps.delete(k); }
+}
+function pedir() {               // decodificar lo que va a hacer falta: el actual y unos cuantos por delante
+  if (VM === 1) { if (VI) pedirVid(); return; }
+  const c = Math.round(cur);
+  for (let d = 0; d < VENTANA * 0.6 && pedidos.size < 4; d++) {
+    for (const i of d ? [c + dir * d, c - dir * Math.floor(d / 3)] : [c]) {
+      if (i < 0 || i >= N || bmps.has(i) || pedidos.has(i) || !blobs[i]) continue;
+      pedidos.add(i); worker.postMessage({i, b: blobs[i]});
+      if (pedidos.size >= 4) break;
+    }
+  }
+}
+function medir() {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  lienzo.width = Math.round(innerWidth * d); lienzo.height = Math.round(escena.clientHeight * d); pintado = -2;
+  if (gl) gl.viewport(0, 0, cgl.width = lienzo.width, cgl.height = lienzo.height);
+}
+function pintarIntro() {
+  const c = Math.round(cur);
+  let k = -1;
+  for (let d = 0; d < 12 && k < 0; d++) { if (bmps.has(c - d * dir)) k = c - d * dir; else if (bmps.has(c + d * dir)) k = c + d * dir; }
+  if (k < 0 || k === pintado) return;
+  const im = bmps.get(k), W = lienzo.width, H = lienzo.height, s = Math.max(W / im.width, H / im.height);
+  ctx.drawImage(im, (W - im.width * s) / 2, (H - im.height * s) / 2, im.width * s, im.height * s); pintado = k;
+  if (poster) { poster.remove(); poster = null; }
+}
+// ---- LA ENTRADA EN VÍDEO (17-nov). Alex: "La entrada es con muy mala calidad y se laguea mucho". Eran 240 webp sueltas
+//      (51 MB) pedidas de grueso a fino: al deslizar faltaba el fotograma y se enseñaba otro. Ahora es H.264 (GOP 12, sin
+//      B-frames, hornear_intro.py) en un solo fichero que llega en streaming en el orden del scroll, y la tarjeta gráfica lo
+//      decodifica con WebCodecs alrededor del cursor. Sin WebCodecs, o si algo falla, las webp de antes (?novid=1 lo fuerza).
+const VIDV = (PRE.V || {esc: "fe86181edb", mov: "1e23ae76ab"})[P];      // huella del vídeo de cada copia: la URL cambia con el contenido (Cloudflare guarda /esc 4 h)
+let VM = 0, VI = null;          // VM: 0 decidiendo, 1 vídeo, 2 webp
+// 20-nov: si se toca algo y aún se está bajando el final de la entrada (en el móvil son 35 MB), la entrada espera: el
+// vuelo pedido se lleva toda la línea. Se reanuda sola en cuanto acaba.
+let esperaIntro = null, sueltaIntro = null;
+function frenarIntro(si) { if (si && !esperaIntro) esperaIntro = new Promise(r => sueltaIntro = r); else if (!si && esperaIntro) { sueltaIntro(); esperaIntro = null; } }
+const VID_OK = !/[?&]novid=1/.test(location.search) && typeof VideoDecoder === "function";
+function webpIntro() {
+  if (VM === 2) return; VM = 2;
+  const orden = [0, N - 1]; for (let paso = 16; paso >= 1; paso >>= 1) for (let k = 0; k < N; k += paso) if (!orden.includes(k)) orden.push(k);
+  const urlIntro = k => `${P}/intro/f${String(k + 1).padStart(4, "0")}.webp?v=${P === "mov" ? 7 : 5}`;
+  let i = 0; const hilo = async () => { while (i < orden.length) { const k = orden[i++];
+    try { blobs[k] = await (await fetch(urlIntro(k))).blob(); } catch (e) {} } };
+  Promise.all(Array.from({length: 6}, hilo)).then(() => introBajada());
+}
+function vidFallo(por) {
+  if (VM !== 1) return; window.__vidFallo = por;
+  try { VI && VI.dec.state !== "closed" && VI.dec.close(); } catch (_) {}
+  VI = null; for (const b of bmps.values()) b.close(); bmps.clear(); pedidos.clear(); webpIntro();
+}
+async function vidIntro() {
+  try {
+    // el vídeo va en trozos (Cloudflare Pages no admite ficheros de más de 25 MiB): se piden en orden, el primero a la vez
+    // que el índice para no perder un viaje
+    const pBin0 = (PRE.P === P && PRE.bin0) || fetch(`${P}/vid/intro_0.bin?v=${VIDV}`, {priority: "high"});
+    const ix = await (await ((PRE.P === P && PRE.ix) || fetch(`${P}/vid/intro.json?v=${VIDV}`, {priority: "high"}))).json();
+    if (ix.n !== N || ix.ver !== VIDV) throw "indice";
+    const desc = Uint8Array.from(atob(ix.desc), c => c.charCodeAt(0));
+    const cfg = {codec: ix.codec, description: desc, codedWidth: ix.w, codedHeight: ix.h, optimizeForLatency: true};
+    let ok = await VideoDecoder.isConfigSupported({...cfg, hardwareAcceleration: "prefer-hardware"}).catch(() => null);
+    if (ok && ok.supported) cfg.hardwareAcceleration = "prefer-hardware";
+    else { ok = await VideoDecoder.isConfigSupported(cfg).catch(() => null); if (!ok || !ok.supported) throw "codec"; }
+    const S = {n: ix.n, G: ix.gop, len: ix.len, enc: new Array(ix.n).fill(null), dPos: -1, pend: new Set(), conv: 0, cfg, listos: 0};
+    S.dec = new VideoDecoder({output: fr => {
+      const i = fr.timestamp; S.pend.delete(i);
+      if (VI !== S || bmps.has(i) || Math.abs(i - cur) > VENTANA) { fr.close(); return; }
+      S.conv++;
+      createImageBitmap(fr).then(b => { fr.close(); S.conv--;
+        if (VI !== S || bmps.has(i)) { b.close(); return; }
+        bmps.set(i, b); podar(); if (Math.abs(i - Math.round(cur)) < 3) pintado = -2; }, () => { fr.close(); S.conv--; vidFallo("bitmap"); });
+    }, error: e => vidFallo("dec " + (e && e.message))});
+    S.dec.configure(cfg);
+    VI = S; VM = 1;
+    const total = ix.len.reduce((a, b) => a + b, 0), buf = new Uint8Array(total);
+    let L = 0, off = 0, j = 0;
+    for (let k = 0; k < ix.partes.length; k++) {
+      const r = await (k ? fetch(`${P}/vid/intro_${k}.bin?v=${VIDV}`, {priority: "high"}) : pBin0); if (!r.ok) throw "bin";
+      const rd = r.body.getReader(), fin = L + ix.partes[k];
+      for (;;) { if (esperaIntro) await esperaIntro; const x = await rd.read(); if (x.done) break;
+        if (VI !== S) { rd.cancel(); return; }
+        if (L + x.value.length > fin) throw "tamaño";
+        buf.set(x.value, L); L += x.value.length;
+        while (j < S.n && L >= off + S.len[j]) { S.enc[j] = buf.subarray(off, off + S.len[j]); off += S.len[j]; j++; }
+        S.listos = j; }
+      if (L !== fin) throw "corto";
+    }
+    if (j < S.n) throw "corto";
+    introBajada();
+  } catch (e) { if (VM === 1) vidFallo(String(e)); else if (VM === 0) webpIntro(); }
+}
+function pedirVid() {             // decodificar el actual y los de delante (hacia donde se desliza), desde su fotograma clave
+  const S = VI, c = Math.round(cur);
+  const A = Math.min(Math.floor(VENTANA * 0.6), 4 + Math.ceil(Math.abs(objetivo - cur) * 0.5));
+  const want = [c]; for (let k = 1; k <= A; k++) want.push(c + dir * k); want.push(c - dir);
+  for (const t of want) {
+    if (t < 0 || t >= S.n || bmps.has(t) || S.pend.has(t) || !S.enc[t]) continue;
+    const key = t - t % S.G;
+    if (!(t > S.dPos && S.dPos >= key - 1)) { try { S.dec.reset(); S.dec.configure(S.cfg); } catch (_) { vidFallo("reset"); return; } S.pend.clear(); S.dPos = key - 1; }
+    const hasta = Math.min(S.n - 1, dir > 0 ? Math.max(t, c + A) : t);
+    while (S.dPos < hasta && S.dec.decodeQueueSize < 6 && S.pend.size < 10 && S.conv < 8) {
+      const k = S.dPos + 1; if (!S.enc[k]) break;
+      try { S.dec.decode(new EncodedVideoChunk({type: k % S.G === 0 ? "key" : "delta", timestamp: k, data: S.enc[k]})); } catch (_) { vidFallo("decode"); return; }
+      S.pend.add(k); S.dPos = k; }
+    break;
+  }
+}
+if (VID_OK) vidIntro(); else webpIntro();
+
+// ======================================================================== WebGL: sección (resalte por butaca) y panorámica
+const cgl = $("#gl"); const gl = cgl.getContext("webgl", {alpha: false, antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: false});
+addEventListener("resize", medir); medir();
+const VS = "attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
+const FS_SEC = `precision highp float;varying vec2 v;uniform sampler2D tb,th,ti,tl;uniform vec2 esc,des,tx;uniform float sel,fila,foco,selLib;
+float idAt(vec2 u){vec4 c=texture2D(ti,u);return floor(c.r*255.+.5)+256.*floor(c.g*255.+.5);}
+vec4 dat(float s){vec2 q=vec2(mod(s,256.)+.5,floor(s/256.)+.5)/256.;return texture2D(tl,q);}
+void main(){vec2 u=vec2(v.x,1.-v.y)*esc+des;vec3 b=texture2D(tb,u).rgb;vec3 h=texture2D(th,u).rgb;
+ float lib=0.,enF=0.,enS=0.;
+ for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){float s=idAt(u+vec2(float(i),float(j))*tx);vec4 d=dat(s);float ok=step(.5,s);
+  float f=floor(d.g*255.+.5)+256.*floor(d.b*255.+.5);
+  lib+=d.r*ok;enF+=ok*step(abs(f-fila),.5)*step(.5,fila);enS+=step(abs(s-sel),.5)*step(.5,sel);}
+ lib/=9.;enF/=9.;enS/=9.;
+ vec3 o=mix(b,h,lib);
+ o*=mix(1.,mix(.55,1.,enF),foco);
+ vec3 oro=vec3(.886,.729,.463);
+ float bF=clamp(enF*(1.-enF)*4.5,0.,1.)*(1.-enS);        // la fila: cada butaca con un filo oro fino
+ o=mix(o,o+oro*.06,enF*(1.-enS)*foco);
+ o=mix(o,oro,bF*.75*foco);
+ float borde=clamp(enS*(1.-enS)*4.5,0.,1.);
+ if(selLib<.5){float l=dot(o,vec3(.3,.59,.11));o=mix(o,vec3(l*.9),enS*.85*foco);}
+ o=mix(o,selLib>.5?vec3(1.,.96,.84):vec3(.78,.8,.86),borde*foco);
+ gl_FragColor=vec4(o,1.);}`;
+const FS_PANO = `precision highp float;varying vec2 v;uniform sampler2D t0,t1,t2;uniform float yaw,pitch,tw,th2,lon0,lat0,lat1;uniform vec2 asp;
+void main(){vec2 n=v*2.-1.;vec3 d=normalize(vec3(n.x*tw,n.y*th2,1.));
+ float cp=cos(pitch),sp=sin(pitch);vec3 e=vec3(d.x,d.y*cp+d.z*sp,-d.y*sp+d.z*cp);
+ float cy=cos(yaw),sy=sin(yaw);vec3 w=vec3(e.z*cy+e.x*sy,e.z*sy-e.x*cy,e.y);
+ float lon=atan(w.y,w.x),lat=asin(clamp(w.z,-1.,1.));
+ float uu=fract((lon0-lon)/6.2831853);float vv=(lat1-lat)/(lat1-lat0);
+ float k=uu*3.;vec2 q=vec2(fract(k),clamp(vv,0.,1.));vec3 c;
+ if(k<1.)c=texture2D(t0,q).rgb;else if(k<2.)c=texture2D(t1,q).rgb;else c=texture2D(t2,q).rgb;
+ gl_FragColor=vec4(c,1.);}`;
+function prog(fs) {
+  const p = gl.createProgram();
+  for (const [t, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) {
+    const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+    gl.attachShader(p, s);
+  }
+  gl.linkProgram(p); return p;
+}
+const PSEC = prog(FS_SEC), PPANO = prog(FS_PANO);
+const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+function tex(fuente, nearest) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fuente);
+  const f = nearest ? gl.NEAREST : gl.LINEAR;
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return t;
+}
+async function bitmap(url, crudo) {
+  const b = await (await fetch(url)).blob();
+  return createImageBitmap(b, crudo ? {colorSpaceConversion: "none", premultiplyAlpha: "none"} : {});
+}
+function dibujar(p, unis, texs) {
+  gl.useProgram(p);
+  const loc = gl.getAttribLocation(p, "p"); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+  gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  texs.forEach(([n, t], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(gl.getUniformLocation(p, n), i); });
+  for (const n in unis) { const v = unis[n], l = gl.getUniformLocation(p, n);
+    if (Array.isArray(v)) gl.uniform2f(l, v[0], v[1]); else gl.uniform1f(l, v); }
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+// ---- vista de sección: base + capa resaltada + mapa de IDs (CPU para saber la butaca, GPU para la máscara)
+// 19-nov: antes se montaba ENTERA (tres texturas de 2560 y un recorrido por 3,7 millones de píxeles en el hilo principal)
+// solo con PASAR el ratón por encima, y se quedaba para siempre: barrer el estadio daba tirones y llenaba la memoria
+// (~1,6 GB con las 27; las panorámicas, 160 MB por butaca). Ahora al pasar solo se bajan sus ficheros; el mapa de IDs se
+// lee en un worker y las texturas se suben al clicar, mientras vuela el vídeo. En la tarjeta solo vive lo que se ve.
+// 20-nov: lo de fondo ("low": las vistas de las 27 secciones y las panorámicas) iba todo a la vez, ~80 peticiones, y se
+// comía la línea del vuelo que se acababa de pedir (con 30 Mb el vuelo bajaba a 0,7 MB/s). Ahora va de una en una y
+// solo cuando ningún vuelo señalado o pedido está bajando.
+const BLOBS = {}, colaB = [], esperaB = {}; let bActivo = 0;
+function ocupadoV() { if (enVuelo()) return true; for (const o of activosV) if (o.urgente || o.prio > 0) return true; return false; }
+// 20-nov: mientras vuela un vídeo no se baja nada de fondo: cada descarga que acaba son ~13 MB que montar y limpiar en el
+// hilo principal (tareas de 50-70 ms medidas en pleno vuelo, tirones). Lo pedido para el vuelo sí sigue.
+const enVuelo = () => estado === "volando" || estado === "girando";
+function pararFondo() { for (const o of [...activosV]) if (!o.urgente && !o.vivo && o.n !== quiere) pausar(o); }
+function irB(url, prio) {
+  return fetch(url, prio ? {priority: prio} : {})
+    .then(r => { if (!r.ok) throw r.status; return r.blob(); }).catch(e => { delete BLOBS[url]; throw e; });
+}
+function bombaB() {
+  while (bActivo < 1 && colaB.length && !ocupadoV()) {
+    const url = colaB.shift(), e = esperaB[url]; if (!e) continue; delete esperaB[url];
+    bActivo++; irB(url, "low").then(e.ok, e.ko).finally(() => { bActivo--; bombaB(); });
+  }
+}
+function blobDe(url, prio) {
+  if (BLOBS[url]) {
+    const e = esperaB[url];            // estaba esperando su turno y ahora corre prisa
+    if (e && prio !== "low") { delete esperaB[url]; irB(url, prio).then(e.ok, e.ko); }
+    return BLOBS[url];
+  }
+  if (prio !== "low") return BLOBS[url] = irB(url, prio);
+  BLOBS[url] = new Promise((ok, ko) => esperaB[url] = {ok, ko}); colaB.push(url); bombaB();
+  return BLOBS[url];
+}
+const archivosSec = z => [`${P}/sec_${z}.webp?v=5`, `${P}/sec_${z}_hl.webp?v=5`, `${P}/sec_${z}_id.png?v=5`];
+function prepararSec(z, prio) { for (const u of archivosSec(z)) blobDe(u, prio).catch(() => {}); }
+const OBRERO_IDS = (() => { try { return new Worker(URL.createObjectURL(new Blob([`
+onmessage = async e => {
+  const {n, b, lib} = e.data;
+  try {
+    const bm = await createImageBitmap(b, {colorSpaceConversion: "none", premultiplyAlpha: "none"});
+    const w = bm.width, h = bm.height, c = new OffscreenCanvas(w, h).getContext("2d", {willReadFrequently: true});
+    c.drawImage(bm, 0, 0); bm.close();
+    const ids = c.getImageData(0, 0, w, h).data, acu = new Map();
+    for (let k = 0, q = 0; k < ids.length; k += 4, q++) { const s = ids[k] + 256 * ids[k + 1];
+      if (s && lib[s * 4]) { let a = acu.get(s); if (!a) acu.set(s, a = [0, 0, 0]); a[0] += q % w; a[1] += (q / w) | 0; a[2]++; } }
+    const libresPx = [...acu].filter(([, a]) => a[2] >= 4).map(([s, a]) => [s, (a[0] / a[2] + .5) / w, (a[1] / a[2] + .5) / h]);
+    postMessage({n, w, h, ids: ids.buffer, libresPx}, [ids.buffer]);
+  } catch (err) { postMessage({n, error: String(err)}); }
+};`], {type: "text/javascript"}))); } catch (e) { return null; } })();
+const esperaIds = new Map(); let nIds = 0;
+if (OBRERO_IDS) OBRERO_IDS.onmessage = e => { const f = esperaIds.get(e.data.n); esperaIds.delete(e.data.n); f && f(e.data); };
+async function leerIds(b, lib) {
+  if (OBRERO_IDS) {
+    const r = await new Promise(ok => { const n = ++nIds; esperaIds.set(n, ok); OBRERO_IDS.postMessage({n, b, lib}); });
+    if (!r.error) return {w: r.w, h: r.h, ids: new Uint8ClampedArray(r.ids), libresPx: r.libresPx};
+  }
+  // sin OffscreenCanvas en el worker (Safari antiguo): lo mismo, en el hilo principal
+  const i = await createImageBitmap(b, {colorSpaceConversion: "none", premultiplyAlpha: "none"});
+  const cv = document.createElement("canvas"); cv.width = i.width; cv.height = i.height;
+  const c = cv.getContext("2d", {willReadFrequently: true}); c.drawImage(i, 0, 0);
+  const ids = c.getImageData(0, 0, i.width, i.height).data, acu = {};
+  for (let k = 0, q = 0; k < ids.length; k += 4, q++) { const s = ids[k] + 256 * ids[k + 1];
+    if (s && lib[s * 4]) { const a = acu[s] || (acu[s] = [0, 0, 0]); a[0] += q % i.width; a[1] += Math.floor(q / i.width); a[2]++; } }
+  const libresPx = Object.entries(acu).filter(([, a]) => a[2] >= 4).map(([s, a]) => [+s, (a[0] / a[2] + .5) / i.width, (a[1] / a[2] + .5) / i.height]);
+  return {w: i.width, h: i.height, ids, libresPx};
+}
+function texDatos(w, h, datos) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, datos);
+  for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return t;
+}
+let SEC_GPU = null;           // {z, p}: la única sección con texturas en la tarjeta
+function cargarSeccion(z) {
+  if (SEC_GPU && SEC_GPU.z === z) return SEC_GPU.p;
+  const viejo = SEC_GPU;
+  const p = (async () => {
+    const [bb, hb, ib, butacas] = await Promise.all([...archivosSec(z).map(u => blobDe(u, "high")), pedirButacas()]);
+    const lib = new Uint8Array(256 * 256 * 4);
+    for (const sid in butacas.asientos) { const d = butacas.asientos[sid], f = filaId(d);
+      if (d[4] && d[6] === z) lib[sid * 4] = 255;
+      lib[sid * 4 + 1] = f & 255; lib[sid * 4 + 2] = f >> 8; }
+    const [b, h, I] = await Promise.all([createImageBitmap(bb), createImageBitmap(hb), leerIds(ib, lib)]);
+    return {bm: [b, h], lib, ids: I.ids, w: I.w, h: I.h, libresPx: I.libresPx, tb: null};
+  })();
+  SEC_GPU = {z, p};
+  if (viejo) viejo.p.then(r => { if (r.tb) for (const t of [r.tb, r.th, r.ti, r.tl]) gl.deleteTexture(t); else r.bm.forEach(b => b.close()); }).catch(() => {});
+  p.catch(() => { if (SEC_GPU && SEC_GPU.p === p) SEC_GPU = null; });
+  return p;
+}
+// 20-nov: las texturas se suben a la tarjeta cuando el vuelo ya ha acabado (su último fotograma, quieto, es la misma
+// imagen). Subidas durante el vuelo eran ~130 ms del hilo principal que retrasaban su arranque y le daban tirones.
+function subirSec(r) {
+  if (!r.tb) { const [b, h] = r.bm; r.tb = tex(b); r.th = tex(h); r.ti = texDatos(r.w, r.h, new Uint8Array(r.ids.buffer)); r.tl = texDatos(256, 256, r.lib); b.close(); h.close(); }
+  return r;
+}
+function subirPano(r) { if (!r.t) { r.t = r.bm.map(b => tex(b)); r.bm.forEach(b => b.close()); } return r.t; }
+let secZ = null, secS = null, hoverSid = 0, filaSel = 0, foco = 0, modoGL = "";
+const FILAS = new Map();             // "sección|fila" -> número (para resaltar la fila entera)
+function filaId(d) { const k = d[6] + "|" + d[1]; if (!FILAS.has(k)) FILAS.set(k, FILAS.size + 1); return FILAS.get(k); }
+function sidEn(cx, cy) {
+  if (!secS) return 0;
+  const [u, v] = aUV(cx, cy); if (u < 0 || u >= 1 || v < 0 || v >= 1) return 0;
+  const k = (Math.floor(v * secS.h) * secS.w + Math.floor(u * secS.w)) * 4;
+  const s = secS.ids[k] + 256 * secS.ids[k + 1], d = BUT_DATA && BUT_DATA.asientos[s];
+  return d && d[6] === secZ ? s : 0;          // solo las butacas de la sección elegida
+}
+// 18-nov, móvil: una butaca mide pocos píxeles bajo el dedo. Si el toque no cae en una libre, va a la libre más cercana
+// (a menos de 34 px); si no hay ninguna cerca, la que haya debajo ("Taken").
+function sidDedo(cx, cy) {
+  const s = sidEn(cx, cy), d = s && BUT_DATA.asientos[s];
+  if (d && d[4] && info.seat[s]) return s;
+  const e = encaje(); let mejor = 0, dm = 34;
+  for (const [t, u, v] of secS.libresPx || []) { if (!info.seat[t]) continue;
+    const dd = Math.hypot(e.x + u * info.ancho * e.s - cx, e.y + v * info.alto * e.s - cy); if (dd < dm) { dm = dd; mejor = t; } }
+  return mejor || s;
+}
+function pintarSeccion() {
+  const e = encaje(), sw = e.w / (info.ancho * e.s), sh = e.h / (info.alto * e.s);
+  const b = BUT_DATA && BUT_DATA.asientos[hoverSid];
+  if (b) filaSel = filaId(b);
+  dibujar(PSEC, {esc: [sw, sh], des: [-e.x / (info.ancho * e.s), -e.y / (info.alto * e.s)], tx: [1.4 / secS.w, 1.4 / secS.h],
+    sel: hoverSid, fila: filaSel, foco, selLib: b && b[4] ? 1 : 0},
+    [["tb", secS.tb], ["th", secS.th], ["ti", secS.ti], ["tl", secS.tl]]);
+}
+
+// ---- panorámica desde la butaca: el giro hacia la pista y mirar alrededor (al pasar, solo se bajan sus ficheros)
+const archivosPano = sid => [0, 1, 2].map(k => `pano/p${sid}_${k}.webp?v=5`);
+function prepararPano(sid, prio) { for (const u of archivosPano(sid)) blobDe(u, prio).catch(() => {}); }
+let PANO_GPU = null;          // {sid, p}: la única panorámica en la tarjeta (cada una son 3 texturas de 4096)
+function cargarPano(sid) {
+  if (PANO_GPU && PANO_GPU.sid === sid) return PANO_GPU.p;
+  const viejo = PANO_GPU;
+  const p = Promise.all(archivosPano(sid).map(u => blobDe(u, "high").then(b => createImageBitmap(b)))).then(bm => ({bm, t: null}));
+  PANO_GPU = {sid, p};
+  if (viejo) viejo.p.then(r => { if (r.t) r.t.forEach(t => gl.deleteTexture(t)); else r.bm.forEach(b => b.close()); }).catch(() => {});
+  p.catch(() => { if (PANO_GPU && PANO_GPU.p === p) PANO_GPU = null; });
+  return p;
+}
+let pano = null, vistaP = {yaw: 0, pitch: 0, focal: 28};
+function fovs(focal) {        // mismo encuadre que el vídeo con object-fit: cover
+  const e = encaje(), A = e.w / e.h, NA = info.ancho / info.alto;
+  let tw, th;
+  if (info.sensor_fit === "VERTICAL") { th = 18 / focal; tw = th * NA; } else { tw = 18 / focal; th = tw / NA; }
+  if (A >= NA) th = tw / A; else tw = th * A;
+  return [tw, th];
+}
+function pintarPano() {
+  const [tw, th] = fovs(vistaP.focal), q = info.pano;
+  dibujar(PPANO, {yaw: vistaP.yaw, pitch: vistaP.pitch, tw, th2: th, lon0: q.lon0, lat0: q.lat0, lat1: q.lat1},
+    [["t0", pano[0]], ["t1", pano[1]], ["t2", pano[2]]]);
+}
+
+// ======================================================================== estados
+// tunel -> pista -> (vuelo) -> seccion -> (vuelo) -> giro -> asiento -> (giro, vuelo) -> seccion -> (vuelo) -> pista
+let estado = "tunel", secH = null, BUT_DATA = null, asientoSel = null;
+const base = $("#base"), marco = $("#marco"), mctx = marco.getContext("2d");
+const SEC = Object.fromEntries(geo.secciones.map(x => [x.id, x]));
+let capasPedidas = false;
+
+// ---- LOS VÍDEOS DE LOS VUELOS. Se bajan ANTES del clic (17-nov) y, desde el 19-nov, también se dejan PREPARADOS.
+//      Alex, 19-nov: "que si clico en una columna o silla no este esperando segundos que lo haga al momento". Medido:
+//      - pasar el ratón por el estadio lanzaba una descarga NUEVA por cada sección tocada (13 MB cada una, todas a la vez):
+//        la línea se repartía entre diez y la que se clicaba no llegaba nunca a tiempo;
+//      - en el móvil no se bajaba nada hasta el primer toque;
+//      - y aun con el vídeo en memoria, cargarlo en el <video> al clicar costaba 0,2-0,5 s.
+//      Ahora: cola única de 2 a la vez (lo que se señala pasa delante, sin abrir otra); lo urgente pausa las de fondo,
+//      que siguen luego donde iban (Range); y el vídeo que toca a continuación espera ya cargado y parado en su primer
+//      fotograma en un segundo <video>: al clicar solo hay que enseñarlo y darle a play.
+const cines = [...document.querySelectorAll(".cine")];
+let cineAct = cines[0];                       // el último <video> que se ha reproducido
+const prep = {n: null, el: null};             // el que espera preparado
+let quiere = null;                            // el vuelo que más probablemente viene ahora
+const videos = {}, colaV = [], activosV = new Set(), MAXV = 2;
+const PRESUP_V = (tactil || (navigator.deviceMemory || 8) <= 4) ? 170e6 : 2.2e9;    // bytes de vídeo en memoria
+function vidDe(n) { return videos[n] || (videos[n] = {n, url: `${P}/${n}.mp4?v=6`, trozos: [], bytes: 0, total: 0, blob: null, ctrl: null, prio: 0, uso: 0, urgente: false, t0: 0, b0: 0, listo: null, _ok: null}); }
+function memV() { let m = 0; for (const n in videos) { const v = videos[n]; m += v.blob ? v.total : v.bytes; } return m; }
+function hacerSitio() {       // pasado el presupuesto, suelta los vídeos bajados que hace más que no se piden
+  let m = memV(); if (m <= PRESUP_V) return;
+  const l = Object.values(videos).filter(v => v.blob && v.n !== quiere && v.n !== prep.n && cineAct.src !== v.blob).sort((a, b) => a.uso - b.uso);
+  for (const v of l) { if (m <= PRESUP_V) break; URL.revokeObjectURL(v.blob); m -= v.total; v.blob = null; v.bytes = 0; v.listo = null; }
+}
+function traer(n, prio = 0) {     // 0: al final de la cola · 1: la primera de la cola · 2: ya, con toda la línea
+  const v = vidDe(n);
+  if (prio > 0) v.uso = performance.now();
+  if (!v.listo) v.listo = new Promise(ok => v._ok = ok);
+  if (v.blob) return v;
+  v.prio = Math.max(v.prio, prio);
+  if (prio === 2) { v.urgente = true; for (const o of [...activosV]) if (o !== v) pausar(o); }
+  if (!v.ctrl) {
+    const i = colaV.indexOf(v);
+    if (prio > 0) { if (i >= 0) colaV.splice(i, 1); colaV.unshift(v); } else if (i < 0) colaV.push(v);
+  }
+  bombaV();
+  return v;
+}
+function pausar(v, alFinal) {     // corta la descarga sin perder lo bajado: se reanuda desde ahí
+  if (!v.ctrl) return;
+  const c = v.ctrl; v.ctrl = null; activosV.delete(v); v.urgente = false; c.abort();
+  const i = colaV.indexOf(v); if (i >= 0) colaV.splice(i, 1);
+  if (alFinal) colaV.push(v); else colaV.unshift(v);
+}
+const trasVuelo = [];
+function bombaV() {
+  if (!enVuelo() && trasVuelo.length) trasVuelo.splice(0).forEach(r => setTimeout(r, 120));
+  frenarIntro(estado !== "tunel" && [...activosV, ...colaV].some(o => o.urgente));
+  for (let i = 0; i < colaV.length;) {
+    const v = colaV[i];
+    if (v.blob || v.ctrl) { colaV.splice(i, 1); continue; }
+    const lim = [...activosV].some(o => o.urgente || (o.n === quiere && o.prio > 0)) ? 1 : MAXV;   // lo señalado va solo: con toda la línea
+    if (!v.urgente && activosV.size >= lim) {      // lo señalado aparta a lo de fondo, y lo último señalado a lo de antes
+      const o = v.prio > 0 && [...activosV].filter(o => !o.urgente && o.n !== quiere && (v.n === quiere || !o.prio))
+        .sort((x, y) => x.prio - y.prio || x.uso - y.uso)[0];
+      if (o) { pausar(o, true); continue; }
+      break;
+    }
+    if (v.prio === 0 && memV() + (v.total || 9e6) > PRESUP_V) { i++; continue; }     // de fondo, sin sitio: espera
+    if (!v.urgente && enVuelo()) { i++; continue; }                                    // en pleno vuelo: luego
+    colaV.splice(i, 1); bajar(v);
+  }
+  bombaB();
+}
+function bajar(v) {
+  const ctrl = new AbortController(); v.ctrl = ctrl; activosV.add(v);
+  (async () => {
+    try {
+      const r = await fetch(v.url, {signal: ctrl.signal, headers: v.bytes ? {Range: `bytes=${v.bytes}-`} : {}, priority: v.urgente || v.prio ? "high" : "low"});
+      if (!r.ok) throw r.status;
+      if (v.bytes && r.status !== 206) { v.trozos = []; v.bytes = 0; }      // no reanudó: desde cero
+      if (!v.total) v.total = (r.status === 206 ? +((r.headers.get("content-range") || "").split("/")[1]) : +r.headers.get("content-length")) || 0;
+      v.t0 = performance.now(); v.b0 = v.bytes;
+      const rd = r.body.getReader();
+      for (;;) { const x = await rd.read(); if (x.done) break; v.trozos.push(x.value); v.bytes += x.value.length;
+        if (v.vivo) v.vivo.dar(v.bytes - x.value.length, x.value); }
+      if (v.total && v.bytes !== v.total) throw "corto";
+      if (v.vivo) v.vivo.acabar();
+      v.total = v.total || v.bytes; v.urgente = false; v.prio = 0;
+      if (enVuelo()) await new Promise(r => trasVuelo.push(r));     // (montarlo son ~60 ms del hilo principal: al aterrizar)
+      v.blob = URL.createObjectURL(new Blob(v.trozos, {type: "video/mp4"})); v.trozos = [];
+      v._ok(v.blob);
+      if (quiere === v.n) prepararVideo(v.n);
+      hacerSitio();
+    } catch (e) {
+      if (!ctrl.signal.aborted) { v.fallos = (v.fallos || 0) + 1; if (v.fallos > 1) { v.trozos = []; v.bytes = 0; } if (v.fallos < 4) colaV.push(v); }
+    } finally {
+      if (v.ctrl === ctrl) { v.ctrl = null; activosV.delete(v); }
+      bombaV();
+    }
+  })();
+}
+function libreCine() { return cines.find(c => c !== cineAct); }
+function prepararVideo(n) {       // el vuelo que viene, cargado y parado en su primer fotograma, sin enseñar
+  const v = videos[n]; if (!v || !v.blob || prep.n === n) return;
+  const el = libreCine();
+  el.onloadeddata = el.onended = el.onerror = null; el.pause(); el.classList.remove("ver", "encima");
+  el.src = v.blob; prep.n = n; prep.el = el;
+}
+let tPrep = 0;
+function anticipar(n, prio = 1) {      // (con 40 ms de respiro: barrer el estadio no recarga el <video> por cada sección rozada)
+  if (quiere && quiere !== n) { const o = videos[quiere]; if (o && !o.blob && !o.urgente) o.prio = 0; }   // lo que se dejó de señalar vuelve a su sitio de la cola
+  quiere = n; const v = traer(n, prio); clearTimeout(tPrep);
+  if (!v.blob) for (const o of [...activosV]) if (o !== v && !o.urgente && o.prio < prio) pausar(o, true);
+  if (v.blob) tPrep = setTimeout(() => { if (quiere === n) prepararVideo(n); }, prio === 2 ? 0 : 40);
+}
+// ---- 20-nov, Alex: "La primera vez que aprieto una seccion el estadio tarda mucho en ir ahi". Si el vuelo (12 MB) aún
+//      no había bajado, el <video> lo volvía a pedir a la red desde cero (lo ya bajado no le servía) y con 50 Mb se paraba
+//      6 veces: 5 s en llegar en vez de 1,8. Ahora los mismos bytes que se están bajando entran en un MediaSource según
+//      llegan (MP4 fragmentado, un fragmento por fotograma) y el vuelo arranca en el momento justo para que la descarga
+//      vaya siempre por delante: sale antes y no se para nunca.
+const MSC = window.ManagedMediaSource || window.MediaSource;
+const DUR_VUELO = 87 / 48;
+function codecDe(b) {             // "avc1.PPCCLL", de la caja avcC del segmento de inicio
+  for (let i = 0; i < b.length - 8; i++)
+    if (b[i] === 0x61 && b[i + 1] === 0x76 && b[i + 2] === 0x63 && b[i + 3] === 0x43)
+      return "avc1." + [b[i + 5], b[i + 6], b[i + 7]].map(x => x.toString(16).padStart(2, "0")).join("");
+  return null;
+}
+function vivo(v, el) {
+  if (!MSC || v.vivo) return null;
+  const ms = new MSC(), S = {ms, url: URL.createObjectURL(ms), sb: null, fed: 0, cola: [], fin: false, ya: false};
+  S.listo = new Promise(r => S.ok = r);
+  const dejar = por => { if (!S.ya) { S.ya = true; S.ok(por); } };
+  const roto = () => { if (v.vivo === S) v.vivo = null; dejar("roto"); };
+  const bomba = () => {
+    if (!S.sb || S.sb.updating) return;
+    if (S.cola.length) {
+      const n = S.cola.reduce((a, b) => a + b.length, 0), u = new Uint8Array(n); let o = 0;
+      for (const c of S.cola) { u.set(c, o); o += c.length; } S.cola = [];
+      try { S.sb.appendBuffer(u); } catch (e) { roto(); }
+    } else if (S.fin && ms.readyState === "open") { try { ms.endOfStream(); } catch (e) {} if (v.vivo === S) v.vivo = null; }
+  };
+  const abrir = () => {
+    if (S.sb || ms.readyState !== "open" || !S.cola.length) return;
+    const c = codecDe(S.cola[0]) || "avc1.640032", tipo = `video/mp4; codecs="${c}"`;
+    if (!MSC.isTypeSupported(tipo)) return roto();
+    try { S.sb = ms.addSourceBuffer(tipo); S.sb.mode = "segments"; } catch (e) { return roto(); }
+    S.sb.addEventListener("updateend", () => { bomba(); mirar(); }); S.sb.addEventListener("error", roto); bomba();
+  };
+  const mirar = () => {             // ¿se puede arrancar ya sin que el vídeo alcance a la descarga?
+    if (S.ya) return;
+    if (S.fin) return dejar("ok");
+    const dt = (performance.now() - v.t0) / 1000; if (!v.ctrl || dt < 0.1 || !v.total) return;
+    const vel = (v.bytes - v.b0) / dt; if (vel <= 0) return;
+    const colchon = el.buffered.length ? el.buffered.end(el.buffered.length - 1) : 0;     // (s de vuelo ya en el decodificador)
+    if (colchon >= 0.3 && (v.total - v.bytes) / vel <= DUR_VUELO * 0.7 - 0.1) dejar("ok");
+  };
+  S.dar = (off, ch) => {          // (un trozo que llega; lo repetido de una descarga que volvió a empezar se salta)
+    const fin = off + ch.length; if (fin <= S.fed) return mirar();
+    if (off > S.fed) return roto();
+    S.cola.push(off < S.fed ? ch.subarray(S.fed - off) : ch); S.fed = fin; abrir(); bomba(); mirar();
+  };
+  S.acabar = () => { S.fin = true; bomba(); mirar(); };
+  ms.addEventListener("sourceopen", abrir);
+  if (window.ManagedMediaSource && MSC === window.ManagedMediaSource) el.disableRemotePlayback = true;
+  setTimeout(() => { if (ms.readyState === "closed") roto(); }, 2500);     // MediaSource que no abre (un navegador raro): fuera
+  v.vivo = S;
+  let o = 0; for (const c of v.trozos) { S.dar(o, c); o += c.length; }       // lo que ya había bajado entra primero
+  return S;
+}
+async function fuenteDe(n, el) {  // el vídeo bajado; si le falta muy poco, se espera; si no, el que se está bajando
+  const v = traer(n, 2);
+  if (v.blob) return {url: v.blob};
+  const dt = (performance.now() - v.t0) / 1000, vel = v.ctrl && dt > 0.15 ? (v.bytes - v.b0) / dt : 0;
+  if (vel && v.total && (v.total - v.bytes) / vel < 0.15) {
+    const b = await Promise.race([v.listo, new Promise(r => setTimeout(r, 400))]); if (b) return {url: b};
+  }
+  const S = vivo(v, el); if (S) return S;
+  pausar(v, true);                // sin MediaSource (iPhone antiguo): streaming del navegador, que no compita
+  return {url: v.url};
+}
+function reproducir(n, alAcabar, alEmpezar, vel = 1) {
+  return (async () => {
+    let el;
+    if (prep.n === n && prep.el && !prep.el.error) el = prep.el;
+    else {
+      el = libreCine(); el.onloadeddata = el.onended = el.onerror = null; el.pause(); el.classList.remove("ver", "encima");
+      if (el._ms) { URL.revokeObjectURL(el._ms); el._ms = null; }
+      if (prep.el === el) { prep.n = null; prep.el = null; }
+      const src = await fuenteDe(n, el);
+      el.src = src.url; if (src.listo) el._ms = src.url;
+      if (src.listo && (await src.listo) === "roto") {        // MediaSource roto: el fichero entero o, si tarda, la red
+        const v = vidDe(n); const b = v.blob || await Promise.race([v.listo, new Promise(r => setTimeout(r, 300))]);
+        el.src = b || v.url; if (!b) pausar(v, true);
+      }
+    }
+    prep.n = null; prep.el = null; if (quiere === n) quiere = null;
+    const viejo = cineAct; cineAct = el; vidDe(n).uso = performance.now();
+    // (si el navegador no carga el primer fotograma sin play, como puede hacer Safari en el iPhone, a los 600 ms se le da
+    //  play igual y el vídeo se enseña con su primer fotograma pintado: nunca un <video> negro ni una espera sin fin)
+    await new Promise(ok => { if (el.readyState >= 2) ok(); else { el.onloadeddata = ok; el.onerror = ok; setTimeout(ok, 600); } });
+    el.onloadeddata = el.onerror = null;
+    if (el.error) { alAcabar && alAcabar(); return; }
+    const yaListo = el.readyState >= 2;
+    // Se enseña PARADO en su primer fotograma (igual a lo que ya hay en pantalla) y solo entonces play:
+    // un <video> escondido tarda 300-450 ms en arrancar y se veía empezar ya avanzado (KERB, 17-nov).
+    await new Promise(ok => {
+      if (el.currentTime !== 0) el.currentTime = 0;
+      el.defaultPlaybackRate = vel; el.playbackRate = vel;
+      const mostrar = () => { if (el.classList.contains("ver")) return; el.classList.add("ver", "encima"); if (viejo !== el) viejo.classList.remove("encima"); };
+      if (yaListo) mostrar();
+      const primero = () => { mostrar(); alEmpezar && alEmpezar(); };
+      if (el.requestVideoFrameCallback) {
+        const tiempos = []; window.__halden && (window.__halden.arranque = tiempos);
+        const mirar = (now, m) => { tiempos.push(+m.mediaTime.toFixed(3)); if (tiempos.length === 1) primero(); if (tiempos.length < 6) el.requestVideoFrameCallback(mirar); };
+        el.requestVideoFrameCallback(mirar);
+      } else el.onplaying = () => { el.onplaying = null; primero(); };
+      el.onended = () => { el.onended = null; alAcabar && alAcabar(); ok(); };
+      requestAnimationFrame(() => el.play().catch(() => { alAcabar && alAcabar(); ok(); }));
+    });
+  })();
+}
+function quitarCine() { const el = cineAct; requestAnimationFrame(() => requestAnimationFrame(() => { if (el !== prep.el) el.classList.remove("ver", "encima"); })); }
+
+let introLista = false;
+function introBajada() { if (introLista) return; introLista = true; fondo(); }
+function fondo() {                // en segundo plano, cuando ya no compite con la entrada: los vuelos y vistas de cada sección
+  if (!introLista || (estado !== "tunel" && estado !== "pista")) return;
+  for (const x of geo.secciones) if (x.listo) { traer("vz_" + x.id, 0); prepararSec(x.id, "low"); }
+}
+function precargarSeccion(z) {        // dentro de una sección: la vuelta, y el vuelo y la vista de cada butaca libre
+  anticipar("vzr_" + z, 1);
+  if (!BUT_DATA) return;
+  for (const sid in BUT_DATA.asientos) { const d = BUT_DATA.asientos[sid];
+    if (d[4] && d[6] === z && info.seat[sid]) { traer("va_" + sid, 1); prepararPano(sid, "low"); } }
+}
+function pedirCapas() {
+  if (capasPedidas) return; capasPedidas = true;
+  base.src = P + "/base.webp?v=5";
+  pedirButacas().then(d => BUT_DATA = d);
+}
+function progreso() { return Math.min(1, Math.max(0, scrollY / (document.documentElement.scrollHeight - innerHeight))); }
+function alScroll() {
+  if (estado !== "tunel" && estado !== "pista") return;
+  const p = progreso();
+  objetivo = fotogramaDe(p);
+  $("#portada").classList.toggle("fuera", p > 0.06); $("#baja").classList.toggle("fuera", p > 0.02);
+  if (p > 0.4) pedirCapas();
+  const enPista = p > 0.992 && cur >= N - 1.5;      // (la pista sale cuando la película ha llegado al final, no antes)
+  if (enPista && estado === "tunel") { pedirCapas(); estado = "pista"; base.classList.add("ver"); introBajada(); fondo(); secH = undefined; marcoCero(); ponerSec(null); }
+  if (!enPista && estado === "pista") { estado = "tunel"; base.classList.remove("ver"); ponerSec(null); marco.classList.remove("ver"); capsula.classList.remove("ver"); }
+}
+
+function capsulaModo(m) { capsula.classList.remove("pista-z", "seccion", "asiento", "solo"); capsula.classList.add(m || "solo"); }
+// ---- vista de la pista: cada sección es un contorno (en coordenadas de la imagen base); al pasar por encima se
+//      apaga todo lo demás y la sección queda con su borde en oro y su nombre encima.
+// 19-nov, Alex: "si paso el cursor entre columnas, se hace highlight todo entonces si paso rapido al rededor del estadio
+// esta como todo el rato parpadeando todo y duelen los ojos". Entre dos secciones hay un pasillo; el ratón caía en él, no
+// había sección debajo y se encendía el contorno de TODO el estadio (y se quitaba el oscurecido), para volver a apagarse
+// en la siguiente: un destello por pasillo. Ahora:
+//   1. en un pasillo, o a menos de 56 px de una sección, vale la más cercana (el resalte salta de una a otra);
+//   2. "ninguna" solo llega tras 260 ms lejos de todas, y entonces el estadio vuelve a verse limpio, sin encender nada;
+//      los contornos de todas solo salen al llegar a la pista, hasta que se pasa por la primera (para que se entienda);
+//   3. nada cambia de golpe: cada contorno y el oscurecido se funden en ~0,1 s.
+function dentro(poly, u, v) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > v) !== (yj > v) && u < (xj - xi) * (v - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+function secEn(cx, cy) {
+  const [u, v] = aUV(cx, cy);
+  for (const z of geo.orden) for (const x of geo.secciones) if (x.zona === z && x.listo && dentro(x.poly, u, v)) return x.id;
+  return null;
+}
+const CERCA = 56, ESPERA_NADA = 260;
+function distSec(x, cx, cy, e) {      // del punto al contorno de la sección, en píxeles de pantalla
+  let m = 1e9; const p = x.poly, K = info.ancho * e.s, Q = info.alto * e.s;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    const ax = e.x + p[j][0] * K, ay = e.y + p[j][1] * Q, dx = e.x + p[i][0] * K - ax, dy = e.y + p[i][1] * Q - ay, l = dx * dx + dy * dy;
+    const t = l ? Math.max(0, Math.min(1, ((cx - ax) * dx + (cy - ay) * dy) / l)) : 0;
+    m = Math.min(m, Math.hypot(ax + dx * t - cx, ay + dy * t - cy));
+  }
+  return m;
+}
+function secCerca(cx, cy) {
+  const z = secEn(cx, cy); if (z) return z;
+  const e = encaje(); let mejor = null, dm = CERCA;
+  for (const x of geo.secciones) if (x.listo) { const d = distSec(x, cx, cy, e); if (d < dm) { dm = d; mejor = x.id; } }
+  return mejor;
+}
+function secDedo(cx, cy) {      // móvil: si el dedo cae justo fuera de una sección (las de pista son finas), la más cercana
+  const z = secEn(cx, cy); if (z) return z;
+  for (const r of [9, 18, 27]) for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, w = secEn(cx + r * Math.cos(a), cy + r * Math.sin(a)); if (w) return w; }
+  return null;
+}
+const dinero = n => "₹" + n.toLocaleString("en-IN");
+const MA = {a: {}, dim: 0, todas: 0, sucio: true};      // lo que se ve de cada contorno, del oscurecido y de "todas"
+let RUTAS = null;
+function rutas() {
+  const d = Math.min(devicePixelRatio || 1, 2), W = Math.round(innerWidth * d), H = Math.round(escena.clientHeight * d);
+  if (RUTAS && RUTAS.W === W && RUTAS.H === H) return RUTAS;
+  marco.width = W; marco.height = H;
+  const e = encaje(), c = {};
+  for (const x of geo.secciones) { if (!x.listo) continue; const p = new Path2D();
+    x.poly.forEach(([u, v], i) => { const px = (e.x + u * info.ancho * e.s) * d, py = (e.y + v * info.alto * e.s) * d; i ? p.lineTo(px, py) : p.moveTo(px, py); });
+    p.closePath(); c[x.id] = p; }
+  return RUTAS = {W, H, d, c};
+}
+function marcoCero() { MA.a = {}; MA.dim = 0; MA.todas = 0; MA.sucio = true; }
+let avisoPista = true;           // hasta pasar por la primera sección: todas con su contorno, y la cápsula dice qué hacer
+function pasoMarco(dt) {
+  if (estado !== "pista") return;
+  let cambio = MA.sucio; MA.sucio = false;
+  const ir = (v, t, kSube, kBaja) => {
+    if (Math.abs(t - v) < 0.004) { if (v !== t) cambio = true; return t; }
+    cambio = true; return v + (t - v) * (1 - Math.exp(-dt * (t > v ? kSube : kBaja)));
+  };
+  for (const x of geo.secciones) { if (!x.listo) continue; const v = MA.a[x.id] || 0, t = x.id === secH ? 1 : 0; if (v || t) MA.a[x.id] = ir(v, t, 24, 14); }
+  MA.dim = ir(MA.dim, secH ? 1 : 0, 18, 9);
+  MA.todas = ir(MA.todas, !secH && avisoPista ? 1 : 0, 6, 18);
+  if (cambio) dibujarMarco();
+}
+function dibujarMarco() {
+  const R = rutas(), g = mctx;
+  g.clearRect(0, 0, R.W, R.H);
+  if (MA.dim > 0.004) {            // el oscurecido, con el hueco de cada sección según cuánto se ve
+    g.globalAlpha = 1; g.fillStyle = `rgba(3,6,12,${(0.6 * MA.dim).toFixed(3)})`; g.fillRect(0, 0, R.W, R.H);
+    g.globalCompositeOperation = "destination-out"; g.fillStyle = "#000";
+    for (const id in MA.a) if (MA.a[id] > 0.004 && R.c[id]) { g.globalAlpha = MA.a[id]; g.fill(R.c[id]); }
+    g.globalCompositeOperation = "source-over";
+  }
+  g.lineJoin = "round";
+  if (MA.todas > 0.004) {
+    g.globalAlpha = MA.todas; g.lineWidth = 1.5 * R.d; g.strokeStyle = "rgba(226,186,118,.75)"; g.fillStyle = "rgba(226,186,118,.07)";
+    for (const id in R.c) { g.fill(R.c[id]); g.stroke(R.c[id]); }
+  }
+  g.lineWidth = 2 * R.d; g.strokeStyle = "#e2ba76";
+  for (const id in MA.a) if (MA.a[id] > 0.004 && R.c[id]) { g.globalAlpha = MA.a[id]; g.stroke(R.c[id]); }
+  g.globalAlpha = 1;
+}
+function etiquetaSec(id) {
+  const e = encaje(), x = SEC[id], w = innerWidth;
+  let mx = 1e9, Mx = -1e9, my = 1e9;
+  for (const [u, v] of x.poly) { mx = Math.min(mx, u); Mx = Math.max(Mx, u); my = Math.min(my, v); }
+  const ex = e.x + (mx + Mx) / 2 * info.ancho * e.s, ey = e.y + my * info.alto * e.s;
+  $("#e-a").textContent = x.nombre;
+  $("#e-b").textContent = x.libres ? `${x.libres} seat${x.libres > 1 ? "s" : ""} from ${dinero(x.desde)}` : "See the seats";
+  etiqueta.classList.remove("vendida"); etiqueta.classList.add("sec", "ver");
+  etiqueta.style.left = Math.min(w - 120, Math.max(120, ex)) + "px"; etiqueta.style.top = Math.max(80, ey) + "px";
+}
+function avisoElegir() {
+  if (!avisoPista || estado !== "pista" || secH) return;
+  capsulaModo(""); $("#c-a").textContent = "Choose a section";
+  $("#c-b").textContent = tactil ? "Tap the stands to see the seats" : "Hover the stands to see prices"; capsula.classList.add("ver");
+}
+function ponerSec(id) {
+  if (id === secH) return; secH = id;
+  if (estado === "pista") marco.classList.add("ver"); else marco.classList.remove("ver");
+  clearTimeout(tSenal);
+  if (id) { avisoPista = false; etiquetaSec(id);
+    // con el ratón, la sección cuenta como señalada si se queda encima 120 ms: al barrer el estadio deprisa no se
+    // reordena la cola por cada sección rozada (repartía la línea entre todas y no acababa ninguna)
+    const ya = () => { if (secH === id) { prepararSec(id, "high"); anticipar("vz_" + id, tactil ? 2 : 1); } };
+    if (tactil) ya(); else tSenal = setTimeout(ya, 120); }
+  else etiqueta.classList.remove("ver", "sec");
+  escena.classList.toggle("mano", !!id);
+  if (tactil && id) { capsulaModo("pista-z"); $("#c-a").textContent = SEC[id].nombre; $("#c-b").innerHTML = SEC[id].libres ? `From <b>${dinero(SEC[id].desde)}</b>` : ""; capsula.classList.add("ver"); }
+  else { capsula.classList.remove("ver"); avisoElegir(); }
+}
+let tNada = 0, tSenal = 0;
+function secRaton(cx, cy) {      // ratón en la pista: la sección de debajo o la más cercana; "ninguna", solo tras un rato
+  const z = secCerca(cx, cy);
+  if (z) { clearTimeout(tNada); tNada = 0; ponerSec(z); }
+  else if (secH && !tNada) tNada = setTimeout(() => { tNada = 0; if (estado === "pista") ponerSec(null); }, ESPERA_NADA);
+}
+function textoAsiento(b) {      // b = [sec, fila, num, precio, libre, zona, sección]
+  if (b[5] === "courtside") return `Row ${b[1]} · Seat ${b[2]}`;
+  if (b[5] === "suites") return `Suite ${b[0]} · Seat ${b[2]}`;
+  return `Section ${b[0]} · Row ${b[1]} · Seat ${b[2]}`;
+}
+function ponerEtiqueta(sid, cx, cy) {
+  const b = sid && BUT_DATA && BUT_DATA.asientos[sid];
+  etiqueta.classList.remove("sec");
+  if (!b) { etiqueta.classList.remove("ver"); return; }
+  $("#e-a").textContent = textoAsiento(b);
+  $("#e-b").textContent = b[4] ? `${dinero(b[3])} · Available` : "Taken";
+  etiqueta.classList.toggle("vendida", !b[4]);
+  const mw = etiqueta.offsetWidth / 2 + 8;          // que no se salga por los lados (en el móvil se cortaba)
+  etiqueta.style.left = Math.min(innerWidth - mw, Math.max(mw, cx)) + "px"; etiqueta.style.top = cy + "px"; etiqueta.classList.add("ver");
+}
+
+const ZNOM = {courtside: "Courtside", lower: "Lower Bowl", suites: "Premier Suites", upper: "Upper Level"};
+function capsulaSeccion(z) {
+  const x = SEC[z];
+  $("#c-a").textContent = x.nombre;
+  $("#c-b").innerHTML = x.libres ? `${ZNOM[x.zona]} · ${x.libres} available from <b>${dinero(x.desde)}</b>` : ZNOM[x.zona];
+  $("#p-sec").textContent = tactil ? "Tap a gold seat" : "Gold seats are available";
+  capsulaModo("seccion"); capsula.classList.add("ver");
+}
+async function irSeccion(z) {
+  estado = "volando"; pararFondo(); clearTimeout(tNada); document.body.classList.add("fijo"); capsula.classList.remove("ver"); etiqueta.classList.remove("ver", "sec");
+  escena.classList.remove("mano");
+  const prep_ = Promise.all([cargarSeccion(z), pedirButacas().then(d => BUT_DATA = d)]);
+  await reproducir("vz_" + z, null, () => { base.classList.remove("ver"); marco.classList.remove("ver"); });
+  secS = subirSec((await prep_)[0]); secZ = z; hoverSid = 0; foco = 0;
+  modoGL = "sec"; cgl.classList.add("ver"); pintarSeccion(); quitarCine();
+  estado = "seccion"; bombaV(); secH = null; precargarSeccion(z);
+  capsulaSeccion(z);
+}
+async function volverPista() {
+  if (estado !== "seccion") return;
+  estado = "volando"; pararFondo(); capsula.classList.remove("ver"); etiqueta.classList.remove("ver");
+  await reproducir("vzr_" + secZ, null, () => { cgl.classList.remove("ver"); });
+  base.classList.add("ver"); quitarCine();
+  estado = "pista"; bombaV(); document.body.classList.remove("fijo"); secZ = null; secH = undefined; marcoCero(); ponerSec(null); fondo();
+}
+let giro = null;
+async function irAsiento(sid) {
+  const d = info.seat[sid]; if (!d) return;
+  estado = "volando"; pararFondo(); asientoSel = sid; capsula.classList.remove("ver"); etiqueta.classList.remove("ver"); escena.classList.remove("mano");
+  const pp = cargarPano(sid);
+  // el vídeo viaja mirando a la butaca, se sienta y gira: acaba justo donde empieza la panorámica
+  await reproducir("va_" + sid, null, () => cgl.classList.remove("ver"));
+  pano = subirPano(await pp);                               // mientras llega, se queda el último fotograma del vídeo (nunca negro)
+  vistaP = {yaw: d.yaw_fin, pitch: d.pitch_fin, focal: d.focal}; centro = {yaw: d.yaw_fin, pitch: d.pitch_fin};
+  modoGL = "pano"; cgl.classList.add("ver"); pintarPano(); quitarCine();
+  estado = "asiento"; bombaV(); escena.classList.add("arrastra"); anticipar("var_" + sid, 1);
+  const b = BUT_DATA.asientos[sid];
+  $("#c-a").textContent = textoAsiento(b); $("#c-b").innerHTML = `${ZNOM[b[5]]} · <b>${dinero(b[3])}</b>`;
+  const c = $("#comprar"); c.classList.remove("hecho"); c.firstElementChild.textContent = "Get this seat";
+  capsulaModo("asiento"); capsula.classList.add("ver");
+}
+async function volverSeccion() {
+  if (estado !== "asiento") return;
+  const d = info.seat[asientoSel], sid = asientoSel;
+  estado = "girando"; pararFondo(); capsula.classList.remove("ver"); escena.classList.remove("arrastra");
+  traer("var_" + sid, 2);
+  const vuelta = async () => {
+    estado = "volando"; pararFondo();
+    await reproducir("var_" + sid, null, () => cgl.classList.remove("ver"));
+    hoverSid = 0; foco = 0; modoGL = "sec"; cgl.classList.add("ver"); pintarSeccion(); quitarCine();
+    estado = "seccion"; bombaV(); capsulaSeccion(secZ); anticipar("vzr_" + secZ, 1);
+  };
+  // si ha mirado alrededor, primero vuelve a mirar a la pista (rápido) y entonces el vídeo de vuelta
+  let dy = d.yaw_fin - vistaP.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+  const ang = Math.hypot(dy, d.pitch_fin - vistaP.pitch);
+  if (ang < 0.01) return vuelta();
+  giro = {t0: performance.now(), dur: Math.min(650, 220 + ang * 260), y0: vistaP.yaw, y1: vistaP.yaw + dy, p0: vistaP.pitch, p1: d.pitch_fin, alAcabar: vuelta};
+}
+
+// ---- puntero
+let centro = null, arr = null, vel = {yaw: 0, pitch: 0};
+escena.addEventListener("pointermove", e => {
+  if (estado === "pista" && e.pointerType === "mouse") secRaton(e.clientX, e.clientY);
+  if (estado === "seccion" && e.pointerType === "mouse") {
+    const s = sidEn(e.clientX, e.clientY);
+    if (s !== hoverSid) { hoverSid = s; pintarSeccion(); const b = s && BUT_DATA.asientos[s]; escena.classList.toggle("mano", !!(b && b[4] && info.seat[s]));
+      if (b && b[4] && info.seat[s]) { anticipar("va_" + s, 1); prepararPano(s, "high"); } }
+    ponerEtiqueta(s, e.clientX, e.clientY);
+  }
+  if (estado === "asiento" && arr) {
+    const k = vistaP.focal / 28 * 0.0026;
+    const ny = arr.yaw + (e.clientX - arr.x) * k, np = arr.pitch + (e.clientY - arr.y) * k;
+    vel = {yaw: ny - vistaP.yaw, pitch: np - vistaP.pitch};
+    vistaP.yaw = Math.max(centro.yaw - 1.75, Math.min(centro.yaw + 1.75, ny));
+    vistaP.pitch = Math.max(-0.75, Math.min(0.35, np));
+    pintarPano();
+  }
+});
+escena.addEventListener("pointerleave", e => { if (e.pointerType !== "mouse") return;   // en el móvil, levantar el dedo dispara pointerleave y borraba la butaca elegida
+  if (estado === "pista" && secH && !tNada) tNada = setTimeout(() => { tNada = 0; if (estado === "pista") ponerSec(null); }, ESPERA_NADA);
+  etiqueta.classList.remove("ver");
+  if (estado === "seccion" && hoverSid) { hoverSid = 0; pintarSeccion(); } });
+escena.addEventListener("pointerdown", e => {
+  if (estado !== "asiento") return;
+  arr = {x: e.clientX, y: e.clientY, yaw: vistaP.yaw, pitch: vistaP.pitch}; escena.classList.add("arrastrando"); escena.setPointerCapture(e.pointerId);
+});
+addEventListener("pointerup", () => { if (arr) { arr = null; escena.classList.remove("arrastrando"); } });
+escena.addEventListener("click", e => {
+  if (estado === "pista") {
+    const z = tactil ? secDedo(e.clientX, e.clientY) : secCerca(e.clientX, e.clientY);
+    if (tactil && z !== secH) { ponerSec(z); return; }   // en el móvil: primer toque enseña la sección, segundo vuela
+    if (z) irSeccion(z);
+  } else if (estado === "seccion") {
+    const s = tactil ? sidDedo(e.clientX, e.clientY) : sidEn(e.clientX, e.clientY), b = s && BUT_DATA.asientos[s];
+    if (tactil && s !== hoverSid) { hoverSid = s; pintarSeccion();
+      const c_ = (secS.libresPx || []).find(x => x[0] === s), en = encaje();      // la etiqueta sobre la butaca, no sobre el dedo
+      ponerEtiqueta(s, c_ ? en.x + c_[1] * info.ancho * en.s : e.clientX, c_ ? en.y + c_[2] * info.alto * en.s : e.clientY);
+      if (b && b[4] && info.seat[s]) { anticipar("va_" + s, 2); prepararPano(s, "high"); } return; }
+    if (b && b[4] && info.seat[s]) irAsiento(s);
+  }
+});
+// (al final, con todo declarado: si la página abre ya abajo, alScroll llega a la pista sin tropezar)
+addEventListener("scroll", alScroll, {passive: true}); alScroll();
+$("#a-pista").addEventListener("click", volverPista);
+$("#a-pista").addEventListener("pointerenter", () => { if (estado === "seccion") anticipar("vzr_" + secZ, 1); });
+$("#a-sec").addEventListener("click", volverSeccion);
+$("#comprar").addEventListener("click", () => {
+  const c = $("#comprar"); if (c.classList.contains("hecho")) return;
+  c.classList.add("hecho"); c.firstElementChild.textContent = "Seat held for 10:00";
+});
+
+// ======================================================================== bucle
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const easeGiro = t => 0.5 * (0.5 - 0.5 * Math.cos(Math.PI * t)) + 0.5 * (1 - Math.pow(1 - t, 3));   // arranca ya (no espera) y frena suave
+let tPrev = performance.now();
+(function bucle(t) {
+  const dt = Math.min(0.05, (t - tPrev) / 1000); tPrev = t;
+  if (estado === "tunel" || estado === "pista") {
+    // 20-nov, Alex: "al principio se laguea en algunas partes". Deslizando más deprisa de lo que llega la película, el
+    // cursor pasaba lo bajado: la imagen se congelaba en el último fotograma y luego saltaba de golpe. Ahora la película
+    // no pasa nunca de lo que ya ha llegado: si la red va por detrás, avanza a su paso, fotograma a fotograma, sin saltos.
+    const tope = VM === 1 && VI && VI.listos < N ? Math.max(0, VI.listos - 2) : N - 1;
+    const d = Math.min(objetivo, tope) - cur;
+    if (estado === "tunel" && objetivo >= N - 1.01 && cur >= N - 1.5) alScroll();
+    if (Math.abs(d) > 0.01) { dir = d > 0 ? 1 : -1; cur += d * (1 - Math.exp(-dt * 9)); if (Math.abs(d) < 0.02) cur += d; }
+    pedir(); pintarIntro();
+  }
+  if (estado === "pista") pasoMarco(dt);
+  if (estado === "seccion") { const o = hoverSid ? 1 : 0;
+    if (Math.abs(o - foco) > 0.003) { foco += (o - foco) * (1 - Math.exp(-dt * (o > foco ? 16 : 6))); if (Math.abs(o - foco) < 0.004) foco = o; pintarSeccion(); } }
+  if (giro && t >= giro.t0) {
+    const k = Math.min(1, (t - giro.t0) / giro.dur), s = giro.mitad ? easeGiro(k) : ease(k);
+    vistaP.yaw = giro.y0 + (giro.y1 - giro.y0) * s; vistaP.pitch = giro.p0 + (giro.p1 - giro.p0) * s; pintarPano();
+    if (giro.alMedio && k >= giro.mitad) { const f = giro.alMedio; giro.alMedio = null; f(); }
+    if (k >= 1) { const f = giro.alAcabar; giro = null; f && f(); }
+  }
+  if (estado === "asiento" && !arr && (Math.abs(vel.yaw) + Math.abs(vel.pitch)) > 1e-4) {
+    vel.yaw *= 0.9; vel.pitch *= 0.9;
+    vistaP.yaw = Math.max(centro.yaw - 1.75, Math.min(centro.yaw + 1.75, vistaP.yaw + vel.yaw));
+    vistaP.pitch = Math.max(-0.75, Math.min(0.35, vistaP.pitch + vel.pitch)); pintarPano();
+  }
+  requestAnimationFrame(bucle);
+})(tPrev);
+addEventListener("resize", () => { if (estado === "seccion") pintarSeccion(); MA.sucio = true; if (secH) etiquetaSec(secH); if (pano && (estado === "asiento" || estado === "girando")) pintarPano(); });
+window.__halden = {get estado() { return estado; }, get but() { return BUT_DATA; }, get pintado() { return pintado; }, irSeccion, irAsiento, volverSeccion, volverPista, sidEn, secEn, get secH() { return secH; }, get foco() { return foco; }, get bmps() { return bmps.size; }, get cur() { return cur; }, get vm() { return VM; }, get vidListos() { return VI ? VI.listos : -1; }, get vidFallo() { return window.__vidFallo || ""; }, get ma() { return MA; }, get prep() { return prep.n; }, get quiere() { return quiere; },
+  get videos() { return Object.fromEntries(Object.entries(videos).map(([k, v]) => [k, {blob: !!v.blob, bytes: v.bytes, total: v.total, bajando: !!v.ctrl}])); }, get memV() { return memV(); }, secCerca, get ritmo() { return !!RITMO; }, get objetivo() { return objetivo; }};
+})();
+</script>
 </body>
 </html>

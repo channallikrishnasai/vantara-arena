@@ -1,8 +1,8 @@
 {
-  "name": "halden-arena",
+  "name": "vantara-arena",
   "version": "1.0.0",
   "private": true,
-  "description": "Concept ticketing website for an arena: pick your seats.",
+  "description": "Concept ticketing website for an arena: pick your seats in a 3D walk-through.",
   "scripts": {
     "start": "node server.js"
   }
