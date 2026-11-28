@@ -136,7 +136,7 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
 
 <header>
   <div class="marca">VANTARA <span>ARENA</span></div>
-  <div class="partido"><b>Ravens vs Atlas</b> · Tonight 7:30 PM</div>
+  <div class="partido"><b>Storm vs Comets</b> · Tonight 7:30 PM</div>
 </header>
 
 <div id="portada">
@@ -162,10 +162,10 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
 (async () => {
 const $ = s => document.querySelector(s);
 const ZONAS_V2 = {
-  courtside: {nombre: "Courtside", desde: "₹1,450"},
-  lower:     {nombre: "Lower Bowl", desde: "₹240"},
-  suites:    {nombre: "Premier Suites", desde: "₹480"},
-  upper:     {nombre: "Upper Level", desde: "₹85"},
+  courtside: {nombre: "Court Club", desde: "₹1,450"},
+  lower:     {nombre: "Main Bowl", desde: "₹240"},
+  suites:    {nombre: "Sky Suites", desde: "₹480"},
+  upper:     {nombre: "Upper Deck", desde: "₹85"},
 };
 const tactil = matchMedia("(hover: none)").matches;
 if (tactil) $("#p-pista").textContent = "Tap again to see the seats";
@@ -946,7 +946,7 @@ function ponerEtiqueta(sid, cx, cy) {
   etiqueta.style.left = Math.min(innerWidth - mw, Math.max(mw, cx)) + "px"; etiqueta.style.top = cy + "px"; etiqueta.classList.add("ver");
 }
 
-const ZNOM = {courtside: "Courtside", lower: "Lower Bowl", suites: "Premier Suites", upper: "Upper Level"};
+const ZNOM = {courtside: "Court Club", lower: "Main Bowl", suites: "Sky Suites", upper: "Upper Deck"};
 function capsulaSeccion(z) {
   const x = SEC[z];
   $("#c-a").textContent = x.nombre;
