@@ -112,7 +112,9 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
 <script>
 // 19-nov, "carga instantánea": todo lo que hace falta para empezar se pide YA y a la vez (antes iba en fila: info, luego
 // geo, luego el vídeo de la entrada), y solo de la copia que toca (el móvil pedía también la del ordenador).
-(function(){var P=innerWidth/innerHeight<0.8?"mov":"esc",V={esc:"fe86181edb",mov:"1e23ae76ab"};
+// mov/ (portrait cut) is not deployed: asking for it cost phones a failed round trip before the intro started.
+// Set MOV=true here, in the poster script and below once mov/ is uploaded.
+(function(){var P="esc",V={esc:"fe86181edb",mov:"1e23ae76ab"};
   var w=window.__pre={P:P,V:V,info:fetch(P+"/info.json?v="+(P==="mov"?7:5)),geo:fetch(P+"/geo.json?v=5")};
   if(typeof VideoDecoder==="function"&&!/[?&]novid=1/.test(location.search)){
     w.ix=fetch(P+"/vid/intro.json?v="+V[P],{priority:"high"});w.bin0=fetch(P+"/vid/intro_0.bin?v="+V[P],{priority:"high"});}
@@ -124,7 +126,7 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
 <div id="escena">
   <canvas id="lienzo"></canvas>
   <img class="capa ver" id="poster" alt="" fetchpriority="high">
-  <script>(function(){var i=document.getElementById("poster"),m=innerWidth/innerHeight<0.8;
+  <script>(function(){var i=document.getElementById("poster"),m=false;
     i.onerror=function(){if(m){m=false;i.src="esc/intro/f0001.webp?v=5";}};
     i.src=(m?"mov":"esc")+"/intro/f0001.webp?v=5";})();</script>
   <img class="capa" id="base" alt="">
@@ -175,7 +177,7 @@ const escena = $("#escena"), capsula = $("#capsula"), etiqueta = $("#etiqueta");
 const PRE = window.__pre || {};
 const pre = (k, P_, url) => (PRE.P === P_ && PRE[k]) ? PRE[k] : fetch(url);
 let P = "esc", info;
-if (innerWidth / innerHeight < 0.8) {
+if (false && innerWidth / innerHeight < 0.8) {   // see MOV note in <head>
   try { const r = await pre("info", "mov", "mov/info.json?v=7"); if (r.ok) { info = await r.json(); if (info.ancho) P = "mov"; else info = null; } } catch (e) {}
 }
 if (!info) info = await (await pre("info", "esc", "esc/info.json?v=5")).json();
