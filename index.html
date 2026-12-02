@@ -580,7 +580,9 @@ const prep = {n: null, el: null};             // el que espera preparado
 let quiere = null;                            // el vuelo que más probablemente viene ahora
 const videos = {}, colaV = [], activosV = new Set(), MAXV = 2;
 const PRESUP_V = (tactil || (navigator.deviceMemory || 8) <= 4) ? 170e6 : 2.2e9;    // bytes de vídeo en memoria
-function vidDe(n) { return videos[n] || (videos[n] = {n, url: `${P}/${n}.mp4?v=6`, trozos: [], bytes: 0, total: 0, blob: null, ctrl: null, prio: 0, uso: 0, urgente: false, t0: 0, b0: 0, listo: null, _ok: null}); }
+// touch screens get esc/m/: 1920x1080 at H.264 level 4.2, which every phone decodes in hardware (the 2560 level-5.1 cut fell back to software and stuttered)
+const VID_DIR = tactil ? "/m/" : "/";
+function vidDe(n) { return videos[n] || (videos[n] = {n, url: `${P}${VID_DIR}${n}.mp4?v=6`, trozos: [], bytes: 0, total: 0, blob: null, ctrl: null, prio: 0, uso: 0, urgente: false, t0: 0, b0: 0, listo: null, _ok: null}); }
 function memV() { let m = 0; for (const n in videos) { const v = videos[n]; m += v.blob ? v.total : v.bytes; } return m; }
 function hacerSitio() {       // pasado el presupuesto, suelta los vídeos bajados que hace más que no se piden
   let m = memV(); if (m <= PRESUP_V) return;
@@ -953,7 +955,7 @@ function capsulaSeccion(z) {
   const x = SEC[z];
   $("#c-a").textContent = x.nombre;
   $("#c-b").innerHTML = x.libres ? `${ZNOM[x.zona]} · ${x.libres} available from <b>${dinero(x.desde)}</b>` : ZNOM[x.zona];
-  $("#p-sec").textContent = tactil ? "Tap a gold seat" : "Gold seats are available";
+  $("#p-sec").textContent = tactil ? "Tap the gold seat to sit there" : "Click a gold seat to sit there";
   capsulaModo("seccion"); capsula.classList.add("ver");
 }
 async function irSeccion(z) {
@@ -971,7 +973,9 @@ async function volverPista() {
   estado = "volando"; pararFondo(); capsula.classList.remove("ver"); etiqueta.classList.remove("ver");
   await reproducir("vzr_" + secZ, null, () => { cgl.classList.remove("ver"); });
   base.classList.add("ver"); quitarCine();
-  estado = "pista"; bombaV(); document.body.classList.remove("fijo"); secZ = null; secH = undefined; marcoCero(); ponerSec(null); fondo();
+  estado = "pista"; bombaV(); document.body.classList.remove("fijo"); secZ = null; secH = undefined; marcoCero();
+  avisoPista = true;   // back on the map: show the outlines and "Choose a section" again, not a bare stadium
+  ponerSec(null); fondo();
 }
 let giro = null;
 async function irAsiento(sid) {
@@ -1042,7 +1046,8 @@ escena.addEventListener("click", e => {
     if (z) irSeccion(z);
   } else if (estado === "seccion") {
     const s = tactil ? sidDedo(e.clientX, e.clientY) : sidEn(e.clientX, e.clientY), b = s && BUT_DATA.asientos[s];
-    if (tactil && s !== hoverSid) { hoverSid = s; pintarSeccion();
+    // a free seat opens on the first tap; only a taken seat just shows its label (two taps read as "seat click not working")
+    if (tactil && s !== hoverSid && !(b && b[4] && info.seat[s])) { hoverSid = s; pintarSeccion();
       const c_ = (secS.libresPx || []).find(x => x[0] === s), en = encaje();      // la etiqueta sobre la butaca, no sobre el dedo
       ponerEtiqueta(s, c_ ? en.x + c_[1] * info.ancho * en.s : e.clientX, c_ ? en.y + c_[2] * info.alto * en.s : e.clientY);
       if (b && b[4] && info.seat[s]) { anticipar("va_" + s, 2); prepararPano(s, "high"); } return; }
